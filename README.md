@@ -7,11 +7,10 @@ An interactive screenplay co-writer and story continuity engine built by a 4-mem
 ## ✨ Key Features
 
 * **Multi-Branch Scene Synthesis:** Generates parallel screenplay scenes with automatic Gemini model retry and fallback (`gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3-flash-preview`).
-* **Canon Continuity Auditor:** Extracts facts from scripts, flags plot or character contradictions, and calculates a real-time integrity score.
-* **One-Click Canon Locking:** Approve extracted candidate facts directly from diagnostic reports into `memory.json`.
-* **Neural Lore Graph:** Interactive SVG network visualizing characters, traits, and established facts.
-* **1-Click Sample Story World:** Pre-loaded Kolkata Noir Mystery universe so new visitors can test contradiction checks immediately.
-* **Mobile-Ready Cyber-HUD:** Responsive dark-mode UI with a top quick-navigation bar, `@st.cache_data` / `@st.cache_resource` caching, and `st.secrets` key management.
+* **Cited Canon Continuity Auditor:** Extracts facts from scripts, flags contradictions with exact Fact/Rule ID citations (`📌 F-001`, `📌 R-001`), and renders a side-by-side Canon vs. Draft view.
+* **1-Click Auto-Fix & Canon Locking:** Rewrites only conflicting lines to match canon or locks newly discovered candidate facts into `memory.json` with a single click.
+* **Scene Timeline & Neural Lore Graph:** Tracks committed scenes across your story timeline and visualizes characters, traits, and facts in an interactive SVG network.
+* **Portable Story Universes & Mobile HUD:** Export/import custom `.json` universes, load a 1-click sample mystery world, and navigate seamlessly on mobile or desktop.
 
 ## 🚀 Run Locally
 
