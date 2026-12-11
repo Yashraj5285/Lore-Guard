@@ -364,7 +364,87 @@ div[data-testid="stProgress"] > div > div > div {
     background-size: 200% 100% !important;
     animation: titleShimmer 3s linear infinite !important;
 }
+
+/* === FULL-APP GLOBAL PAGE & COMPONENT ANIMATIONS === */
+@keyframes pageWarpIn {
+    0% { opacity: 0; transform: translateY(14px) scale(0.992); filter: blur(3px); }
+    100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+@keyframes headerSlideIn {
+    0% { opacity: 0; transform: translateX(-16px); }
+    100% { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes underlineExpand {
+    0% { width: 0%; opacity: 0.3; }
+    100% { width: 100%; opacity: 1; }
+}
+
+/* Smooth Page Transition on Every Tab Switch */
+section.main .block-container {
+    animation: pageWarpIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Animated Headers Across All 10 Pages */
+section.main h1, section.main h2, section.main h3 {
+    position: relative;
+    animation: headerSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+section.main h2::after {
+    content: "";
+    display: block;
+    height: 2px;
+    margin-top: 6px;
+    background: linear-gradient(90deg, #00F5D4, #A855F7, transparent);
+    animation: underlineExpand 0.75s ease-out both;
+}
+
+/* Animate All Forms, Expanders & Selectboxes Across Every Page */
+[data-testid="stForm"],
+[data-testid="stExpander"],
+div[data-baseweb="select"] > div,
+[data-testid="stFileUploader"] {
+    background-color: rgba(11, 17, 32, 0.78) !important;
+    border: 1px solid rgba(0, 245, 212, 0.25) !important;
+    border-radius: 10px !important;
+    animation: fadeSlideUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+[data-testid="stForm"]:hover,
+[data-testid="stExpander"]:hover,
+[data-testid="stFileUploader"]:hover {
+    border-color: rgba(0, 245, 212, 0.65) !important;
+    box-shadow: 0 6px 24px rgba(0, 245, 212, 0.16), inset 0 0 12px rgba(168, 85, 247, 0.08) !important;
+}
+
+/* Staggered Column Cascade (Plot Builder, Alt Endings, Audit Split View) */
+[data-testid="column"]:nth-child(1) { animation: fadeSlideUp 0.38s ease 0.04s both; }
+[data-testid="column"]:nth-child(2) { animation: fadeSlideUp 0.38s ease 0.11s both; }
+[data-testid="column"]:nth-child(3) { animation: fadeSlideUp 0.38s ease 0.18s both; }
+[data-testid="column"]:nth-child(4) { animation: fadeSlideUp 0.38s ease 0.25s both; }
+
+/* Animated Alerts (Info, Success, Warning, Error) on Every Page */
+[data-testid="stAlert"] {
+    animation: headerSlideIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+    border-radius: 8px !important;
+    backdrop-filter: blur(8px);
+}
+
+/* Navigation Pills Tactile Bounce */
+button[kind="segmented_control"],
+button[kind="segmented_controlActive"] {
+    transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+button[kind="segmented_control"]:hover,
+button[kind="segmented_controlActive"]:hover {
+    transform: translateY(-2px) scale(1.03);
+}
 </style>
+
 
 
 """, unsafe_allow_html=True)
