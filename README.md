@@ -50,6 +50,30 @@ streamlit run app.py
 
 ---
 
+## 📸 App Preview
+
+> 💡 *Tip: Drop a screenshot or demo GIF of your Streamlit UI into `assets/demo.png` and embed it here!*
+
+---
+
+## 🤝 Contributing
+
+1. Switch to your personal feature branch (`Yash`, `Aditya`, `Arav`, or `Koustav`).
+2. Pull the latest `main` changes (`git pull origin main`).
+3. Run `pytest` locally to verify all continuity and extractor tests pass.
+4. Open a Pull Request into `main`.
+
+---
+
+## 👥 Team & Collaborators
+
+* 🚀 **Yashraj** — [@Yashraj5285](https://github.com)
+* 🛠️ **Aditya Chakrabarty** — [@Adi-ai-lang](https://github.com)
+* ⚡ **Arav Chakraborty** — [@Arc-Guy](https://github.com)
+* 💡 **Koustubh Chowdhary** — [@koustubhchowdhary-bit](https://github.com)
+
+---
+
 <div align="center">
-Built with ❤️ by the LoreGuard Student Team
+Built with ❤️ by **Yashraj, Aditya Chakrabarty, Arav Chakraborty & Koustubh Chowdhary**
 </div>
