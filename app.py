@@ -7,7 +7,7 @@ from pathlib import Path
 from consistency_engine import load_memory, remember_scene, save_memory
 from lore_guard import audit_lore
 from fact_extractor import approve_candidate_fact, extract_candidates
-from ai_generator import generate_screenplay, repair_screenplay
+from ai_generator import generate_screenplay, repair_screenplay, generate_character_profile
 from integration import generate_and_check
 from export_utils import to_fountain, to_screenplay_pdf
 from studio_modules import render_plot_builder, render_alternative_endings, render_manuscript_archive, render_studio_settings, list_archived_stories
@@ -843,6 +843,51 @@ elif page == "Character Studio":
 
     st.header("👥 Character Studio")
     st.write("Configure character profiles, traits, and canonical attributes.")
+
+    with st.expander("✨ 1-Click AI Character Forge", expanded=True):
+        c_in, c_btn = st.columns([3, 1])
+        with c_in:
+            char_concept = st.text_input(
+                "Character Concept",
+                placeholder="e.g., A sharp-tongued Kolkata forensic botanist hiding a family secret",
+                key="ai_char_concept",
+            )
+        with c_btn:
+            st.write("")
+            st.write("")
+            forge_clicked = st.button("🪄 Forge Character", type="primary", use_container_width=True)
+
+        if forge_clicked:
+            if not char_concept.strip():
+                st.warning("Enter a short character concept first.")
+            else:
+                with st.spinner("Forging character profile & canon facts..."):
+                    try:
+                        lang = st.session_state.get("studio_language", "English")
+                        prof = generate_character_profile(char_concept, memory, language=lang)
+                        cname = prof["name"]
+                        chars_dict = memory.setdefault("characters", {})
+                        chars_dict[cname] = {
+                            "description": prof["description"],
+                            "traits": prof["traits"],
+                            "contradictory_traits": prof["contradictory_traits"],
+                            "known_facts": prof["known_facts"],
+                        }
+                        facts_list = memory.setdefault("established_facts", [])
+                        for pred, val in prof["known_facts"].items():
+                            if str(val).strip():
+                                facts_list.append({
+                                    "id": f"F-{len(facts_list) + 1:03d}",
+                                    "subject": cname,
+                                    "predicate": str(pred).strip(),
+                                    "value": str(val).strip(),
+                                    "severity": "high",
+                                })
+                        persist_memory()
+                        st.toast(f"✨ Forged {cname} and locked canon facts!")
+                        st.rerun()
+                    except Exception as err:
+                        st.error(f"Character generation failed: {err}")
 
     characters = memory.setdefault("characters", {})
 

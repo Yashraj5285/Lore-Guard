@@ -182,3 +182,48 @@ def generate_plot_beats(premise: str, genre: str, memory: dict[str, Any], langua
                     continue
                 raise
     raise GenerationError("Could not generate plot arc right now; please retry.")
+
+
+def generate_character_profile(concept: str, memory: dict[str, Any], language: str = "English") -> dict[str, Any]:
+    """Generate a complete canon-ready character profile from a 1-line concept."""
+    api_key = _get_secret("GEMINI_API_KEY")
+    if not api_key:
+        raise GenerationError("GEMINI_API_KEY missing in st.secrets.")
+    client = _get_client(api_key)
+    lang_note = f"Write the description in {language}." if language != "English" else "Write in English."
+    existing = list((memory.get("characters") or {}).keys())
+    prompt = (
+        f"Create a rich screenplay character profile based on this concept: {concept}\n"
+        f"{lang_note}\n"
+        f"Avoid duplicating existing character names: {json.dumps(existing, ensure_ascii=False)}\n"
+        f"World Rules: {json.dumps(memory.get('world_rules', []), ensure_ascii=False)}\n\n"
+        'Return ONLY valid JSON with exact keys: '
+        '{"name":"FirstName","description":"2-sentence vivid bio","traits":["trait1","trait2","trait3"],'
+        '"contradictory_traits":{"opposite_trait":["trait1"]},"known_facts":{"occupation":"...","lives_in":"...","knows_language":"..."}}'
+    )
+    import time
+    models = [_get_secret("GEMINI_MODEL", "gemini-3.5-flash-lite"), "gemini-3.1-flash-lite", "gemini-3-flash-preview"]
+    for m in dict.fromkeys(models):
+        for _ in range(2):
+            try:
+                res = client.models.generate_content(
+                    model=m,
+                    contents=prompt,
+                    config={"response_mime_type": "application/json"},
+                )
+                if getattr(res, "text", None):
+                    data = json.loads(res.text)
+                    if isinstance(data, dict) and data.get("name"):
+                        return {
+                            "name": str(data["name"]).strip(),
+                            "description": str(data.get("description", "")),
+                            "traits": [str(t).strip() for t in (data.get("traits") or []) if str(t).strip()],
+                            "contradictory_traits": data.get("contradictory_traits") if isinstance(data.get("contradictory_traits"), dict) else {},
+                            "known_facts": data.get("known_facts") if isinstance(data.get("known_facts"), dict) else {},
+                        }
+            except Exception as e:
+                if "503" in str(e) or "UNAVAILABLE" in str(e):
+                    time.sleep(1.5)
+                    continue
+                raise
+    raise GenerationError("Could not generate character profile right now; please retry.")
