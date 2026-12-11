@@ -394,6 +394,36 @@ else:
 page = st.session_state.active_page
 
 st.sidebar.divider()
+st.sidebar.caption("UNIVERSE BACKUP // MEMORY.JSON")
+st.sidebar.download_button(
+    "💾 Export Universe (.json)",
+    data=json.dumps(st.session_state.memory, indent=2, ensure_ascii=False),
+    file_name="loreguard_universe.json",
+    mime="application/json",
+    use_container_width=True,
+)
+uploaded_mem = st.sidebar.file_uploader(
+    "📂 Import Universe (.json)",
+    type=["json"],
+    key="mem_uploader",
+)
+if uploaded_mem is not None:
+    try:
+        imported = json.loads(uploaded_mem.getvalue().decode("utf-8"))
+        if not isinstance(imported, dict) or not any(
+            k in imported for k in ("characters", "established_facts", "world_rules")
+        ):
+            st.sidebar.error("Invalid universe JSON format.")
+        elif st.sidebar.button("✅ Apply Imported Universe", use_container_width=True):
+            for k in ("characters", "established_facts", "world_rules", "scene_history"):
+                imported.setdefault(k, {} if k == "characters" else [])
+            st.session_state.memory = imported
+            persist_memory()
+            st.toast("📂 Custom universe imported!")
+            st.rerun()
+    except Exception as e:
+        st.sidebar.error(f"Could not read JSON: {e}")
+
 st.sidebar.caption("CANON CORE // STORYTELLING WORKSPACE")
 
 
