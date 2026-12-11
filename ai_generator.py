@@ -111,3 +111,74 @@ def repair_screenplay(screenplay_text: str, issues: list[dict[str, Any]], memory
                     continue
                 raise
     raise GenerationError("Could not auto-fix screenplay right now; please retry.")
+
+
+def generate_alternative_endings(premise: str, memory: dict[str, Any], language: str = "English") -> dict[str, str]:
+    """Generate 4 distinct endings: Happy, Sad, Unexpected Twist, and Open."""
+    api_key = _get_secret("GEMINI_API_KEY")
+    if not api_key:
+        raise GenerationError("GEMINI_API_KEY missing in st.secrets.")
+    client = _get_client(api_key)
+    lang_note = f"Write all 4 endings in {language}." if language != "English" else "Write in English."
+    prompt = (
+        f"Based on this story/screenplay context, write 4 vivid, distinct endings. {lang_note}\n\n"
+        f"Story / Premise:\n{premise}\n\n"
+        f"Characters & Lore:\n{json.dumps({'characters': memory.get('characters', {}), 'rules': memory.get('world_rules', [])}, ensure_ascii=False)}\n\n"
+        'Return ONLY valid JSON with exact keys: {"happy":"...","sad":"...","twist":"...","open":"..."}'
+    )
+    import time
+    models = [_get_secret("GEMINI_MODEL", "gemini-3.5-flash-lite"), "gemini-3.1-flash-lite", "gemini-3-flash-preview"]
+    for m in dict.fromkeys(models):
+        for _ in range(2):
+            try:
+                res = client.models.generate_content(
+                    model=m,
+                    contents=prompt,
+                    config={"response_mime_type": "application/json"},
+                )
+                if getattr(res, "text", None):
+                    data = json.loads(res.text)
+                    if isinstance(data, dict):
+                        return {k: str(data.get(k, "")) for k in ("happy", "sad", "twist", "open")}
+            except Exception as e:
+                if "503" in str(e) or "UNAVAILABLE" in str(e):
+                    time.sleep(1.5)
+                    continue
+                raise
+    raise GenerationError("Could not generate alternative endings right now; please retry.")
+
+
+def generate_plot_beats(premise: str, genre: str, memory: dict[str, Any], language: str = "English") -> dict[str, str]:
+    """Auto-fill a Six-Stage Dramatic Arc from a story premise."""
+    api_key = _get_secret("GEMINI_API_KEY")
+    if not api_key:
+        raise GenerationError("GEMINI_API_KEY missing in st.secrets.")
+    client = _get_client(api_key)
+    lang_note = f"Write all stage descriptions in {language}." if language != "English" else "Write in English."
+    prompt = (
+        f"Create a compelling Six-Stage Dramatic Arc for a {genre} story. {lang_note}\n"
+        f"Premise: {premise}\n"
+        f"Existing Characters: {json.dumps(list((memory.get('characters') or {}).keys()), ensure_ascii=False)}\n\n"
+        'Return ONLY valid JSON with exact keys: {"introduction":"...","inciting_incident":"...","rising_action":"...","climax":"...","falling_action":"...","resolution":"..."}'
+    )
+    import time
+    models = [_get_secret("GEMINI_MODEL", "gemini-3.5-flash-lite"), "gemini-3.1-flash-lite", "gemini-3-flash-preview"]
+    for m in dict.fromkeys(models):
+        for _ in range(2):
+            try:
+                res = client.models.generate_content(
+                    model=m,
+                    contents=prompt,
+                    config={"response_mime_type": "application/json"},
+                )
+                if getattr(res, "text", None):
+                    data = json.loads(res.text)
+                    if isinstance(data, dict):
+                        keys = ("introduction", "inciting_incident", "rising_action", "climax", "falling_action", "resolution")
+                        return {k: str(data.get(k, "")) for k in keys}
+            except Exception as e:
+                if "503" in str(e) or "UNAVAILABLE" in str(e):
+                    time.sleep(1.5)
+                    continue
+                raise
+    raise GenerationError("Could not generate plot arc right now; please retry.")
