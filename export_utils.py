@@ -69,7 +69,7 @@ def to_screenplay_pdf(screenplay_text: str, title: str = "LOREGUARD SCREENPLAY")
 
     xref_pos = len(pdf)
     pdf.extend(f"xref\n0 {len(offsets)}\n".encode("latin-1"))
-    pdf.append(b"0000000000 65535 f \n")
+    pdf.extend(b"0000000000 65535 f \n")
     for off in offsets[1:]:
         pdf.extend(f"{off:010d} 00000 n \n".encode("latin-1"))
 

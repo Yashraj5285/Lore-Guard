@@ -68,12 +68,25 @@ def build_generation_prompt(request: dict[str, Any]) -> str:
     mem = request.get("memory", {})
     chars = request.get("characters", mem.get("characters", {}))
     lore = request.get("lore", mem.get("world_rules", []))
+    plot_arc = mem.get("plot_arc", {})
+    lang = request.get("language", "English")
+    length_guide = request.get("scene_length", "Medium (250-400 words)")
     n = max(1, int(request.get("branch_count", 1)))
+    lang_rule = (
+        f"4. Write the screenplay dialogue and action lines in {lang} (keep standard INT./EXT. headers clear).\n"
+        if lang and lang != "English" else ""
+    )
+    arc_block = (
+        f"Six-Stage Plot Arc: {json.dumps(plot_arc, ensure_ascii=False)}\n"
+        if isinstance(plot_arc, dict) and any(plot_arc.values()) else ""
+    )
     return (
         f"You are an award-winning screenwriter for LoreGuard. Write {n} DISTINCT, vivid {request.get('genre','Drama')} screenplay scene(s) for:\n"
-        f"Prompt: {request.get('prompt','')}\n\n"
+        f"Prompt: {request.get('prompt','')}\n"
+        f"Target Length: {length_guide}\n\n"
         f"Characters: {json.dumps(chars, ensure_ascii=False)}\n"
-        f"World Rules & Lore: {json.dumps(lore, ensure_ascii=False)}\n\n"
+        f"World Rules & Lore: {json.dumps(lore, ensure_ascii=False)}\n"
+        f"{arc_block}\n"
         "CRITICAL WRITING RULES:\n"
         "1. Make every branch feel completely different in pacing, mood, and plot direction:\n"
         "   - Branch 1: Slow-burn suspense, atmospheric sensory details, rising dread and anticipation.\n"
@@ -81,6 +94,7 @@ def build_generation_prompt(request: dict[str, Any]) -> str:
         "   - Branch 3: High-stakes urgency, ticking-clock tension, ending on a gripping cliffhanger.\n"
         "2. Use proper screenplay format (INT./EXT. sluglines, visual action lines, sharp dialogue—never summarize).\n"
         "3. Strictly obey all character traits, facts, and world rules.\n"
+        f"{lang_rule}"
         'Return ONLY valid JSON: {"branches":[{"scene_id":"s1","title":"Evocative Title","screenplay_text":"Full formatted screenplay scene","assertions":[{"subject":"Mira","predicate":"lives_in","value":"Kolkata"}],"actions":[{"character":"Mira","action":"opens door"}],"suggested_traits":[{"character":"Mira","trait":"calm"}]}]}'
     )
 
