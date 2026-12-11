@@ -5,7 +5,8 @@ import html
 import re
 from pathlib import Path
 
-from consistency_engine import load_memory, remember_scene, save_memory
+import copy
+from consistency_engine import DEFAULT_MEMORY, load_memory, remember_scene, save_memory
 from lore_guard import audit_lore
 from fact_extractor import approve_candidate_fact, extract_candidates
 from ai_generator import generate_screenplay, repair_screenplay, generate_character_profile, transcribe_voice_prompt, dictate_screenplay_lines, extract_script_from_image
@@ -599,7 +600,10 @@ def has_api_key() -> bool:
 # ==========================================
 
 if "memory" not in st.session_state:
-    st.session_state.memory = cached_load_memory(str(get_user_memory_path()))
+    if st.session_state.get("current_user"):
+        st.session_state.memory = cached_load_memory(str(get_user_memory_path()))
+    else:
+        st.session_state.memory = copy.deepcopy(DEFAULT_MEMORY)
 
 if "screenplay" not in st.session_state:
     st.session_state.screenplay = ""
@@ -907,7 +911,7 @@ elif page == "Dashboard":
     st.header("🌐 Command Dashboard")
 
     col1, col2, col3, col4 = st.columns(4)
-    col1.metric("Saved Stories", max(1, len(list_archived_stories())))
+    col1.metric("Saved Stories", len(list_archived_stories()))
     col2.metric("Characters Indexed", len(memory.get("characters", {})))
     col3.metric("Established Facts", len(memory.get("established_facts", [])))
     col4.metric("Active Story Branches", len(st.session_state.branches))
@@ -924,9 +928,19 @@ elif page == "Dashboard":
 
     st.divider()
 
-    col_demo1, col_demo2 = st.columns([2, 1])
+    col_demo1, col_demo2, col_demo3 = st.columns([2, 1, 1])
     with col_demo1:
-        st.caption("New here? Load a pre-built Kolkata Noir Mystery universe in 1 click to test canon checks immediately.")
+        st.caption("Start fresh from zero or load a pre-built Kolkata Noir Mystery universe in 1 click.")
+    with col_demo3:
+        if st.button("🧹 Reset Workspace (0)", use_container_width=True):
+            st.session_state.memory = copy.deepcopy(DEFAULT_MEMORY)
+            st.session_state.screenplay = ""
+            st.session_state.branches = []
+            st.session_state.report = None
+            if st.session_state.get("current_user"):
+                persist_memory()
+            st.toast("🧹 Workspace reset to 0!")
+            st.rerun()
     with col_demo2:
         if st.button("🚀 Load Sample Story World", use_container_width=True):
             memory["characters"] = {
