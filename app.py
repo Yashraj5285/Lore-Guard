@@ -7,7 +7,7 @@ from pathlib import Path
 from consistency_engine import load_memory, remember_scene, save_memory
 from lore_guard import audit_lore
 from fact_extractor import approve_candidate_fact, extract_candidates
-from ai_generator import generate_screenplay, repair_screenplay, generate_character_profile
+from ai_generator import generate_screenplay, repair_screenplay, generate_character_profile, transcribe_voice_prompt
 from integration import generate_and_check
 from export_utils import to_fountain, to_screenplay_pdf
 from studio_modules import render_plot_builder, render_alternative_endings, render_manuscript_archive, render_studio_settings, list_archived_stories
@@ -1013,8 +1013,31 @@ elif page == "Screenplay Generator":
 
     st.header("✍️ Holographic Screenplay Synthesizer")
 
+    if "scene_directive_text" not in st.session_state:
+        st.session_state.scene_directive_text = ""
+
+    if hasattr(st, "audio_input"):
+        with st.expander("🎙️ Voice Scene Dictation (Speak Your Idea)", expanded=False):
+            voice_clip = st.audio_input("Record scene idea or dialogue", key="voice_scene_mic")
+            if voice_clip is not None:
+                if st.button("📝 Transcribe Voice to Scene Directive", use_container_width=True):
+                    with st.spinner("Transcribing voice via Gemini Multimodal..."):
+                        try:
+                            spoken = transcribe_voice_prompt(
+                                voice_clip.getvalue(),
+                                mime_type=voice_clip.type or "audio/wav",
+                                language=st.session_state.get("studio_language", "English"),
+                            )
+                            existing = st.session_state.scene_directive_text.strip()
+                            st.session_state.scene_directive_text = f"{existing} {spoken}".strip() if existing else spoken
+                            st.toast("🎙️ Voice transcribed into Scene Directive!")
+                            st.rerun()
+                        except Exception as err:
+                            st.error(f"Voice transcription failed: {err}")
+
     prompt = st.text_area(
         "Scene Directive",
+        key="scene_directive_text",
         placeholder="Example: Mira discovers a hidden letter and confronts the person who betrayed her.",
         height=130
     )

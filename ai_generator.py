@@ -241,3 +241,35 @@ def generate_character_profile(concept: str, memory: dict[str, Any], language: s
                     continue
                 raise
     raise GenerationError("Could not generate character profile right now; please retry.")
+
+
+def transcribe_voice_prompt(audio_bytes: bytes, mime_type: str = "audio/wav", language: str = "English") -> str:
+    """Transcribe spoken scene ideas using Gemini multimodal audio input."""
+    api_key = _get_secret("GEMINI_API_KEY")
+    if not api_key:
+        raise GenerationError("GEMINI_API_KEY missing in st.secrets.")
+    client = _get_client(api_key)
+    from google.genai import types
+    lang_hint = f"The speaker may speak in {language} or English. Transcribe accurately in the spoken language."
+    prompt = (
+        f"Transcribe this voice recording cleanly into a clear screenplay scene directive or dialogue. "
+        f"{lang_hint} Return ONLY the transcribed text with no commentary."
+    )
+    import time
+    models = [_get_secret("GEMINI_MODEL", "gemini-3.5-flash-lite"), "gemini-3.1-flash-lite", "gemini-3-flash-preview"]
+    audio_part = types.Part.from_bytes(data=audio_bytes, mime_type=mime_type)
+    for m in dict.fromkeys(models):
+        for _ in range(2):
+            try:
+                res = client.models.generate_content(
+                    model=m,
+                    contents=[prompt, audio_part],
+                )
+                if getattr(res, "text", None):
+                    return res.text.strip()
+            except Exception as e:
+                if "503" in str(e) or "UNAVAILABLE" in str(e):
+                    time.sleep(1.5)
+                    continue
+                raise
+    raise GenerationError("Could not transcribe voice note right now; please retry.")
