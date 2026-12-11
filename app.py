@@ -6,7 +6,7 @@ from pathlib import Path
 from consistency_engine import load_memory, save_memory
 from lore_guard import audit_lore
 from fact_extractor import approve_candidate_fact, extract_candidates
-from ai_generator import generate_screenplay
+from ai_generator import generate_screenplay, repair_screenplay
 from integration import generate_and_check
 
 
@@ -730,6 +730,18 @@ elif page == "Consistency Report":
             )
 
         st.divider()
+        if issues and st.session_state.screenplay.strip():
+            if st.button("🪄 Auto-Fix Contradictions", type="primary"):
+                with st.spinner("Rewriting conflicting lines to match canon..."):
+                    try:
+                        fixed = repair_screenplay(st.session_state.screenplay, issues, memory)
+                        st.session_state.screenplay = fixed
+                        st.session_state.report = audit_lore(memory, fixed, memory.get("characters", {}))
+                        st.toast("🪄 Contradictions fixed and re-audited!")
+                        st.rerun()
+                    except Exception as err:
+                        st.error(f"Auto-fix failed: {err}")
+
         st.subheader("📑 Structured Canon Bible vs. Audited Draft")
         c1, c2 = st.columns(2)
         with c1:
