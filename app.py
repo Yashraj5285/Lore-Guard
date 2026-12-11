@@ -916,6 +916,22 @@ elif page == "Dashboard":
     col3.metric("Established Facts", len(memory.get("established_facts", [])))
     col4.metric("Active Story Branches", len(st.session_state.branches))
 
+    # Universe Readiness Progress Tracker
+    has_chars = bool(memory.get("characters"))
+    has_canon = bool(memory.get("established_facts") or memory.get("world_rules"))
+    has_arc = bool(isinstance(memory.get("plot_arc"), dict) and any(memory["plot_arc"].values()))
+    has_script = bool(st.session_state.screenplay.strip())
+    steps_done = sum([has_chars, has_canon, has_arc, has_script])
+    pct = int((steps_done / 4) * 100)
+
+    st.caption(f"🎯 UNIVERSE READINESS // {pct}% COMPLETE ({steps_done}/4 MILESTONES)")
+    st.progress(pct / 100)
+    m1, m2, m3, m4 = st.columns(4)
+    m1.caption(f"{'✅' if has_chars else '⬜'} 1. Add Character")
+    m2.caption(f"{'✅' if has_canon else '⬜'} 2. Lock Canon Rule")
+    m3.caption(f"{'✅' if has_arc else '⬜'} 3. 6-Stage Plot Arc")
+    m4.caption(f"{'✅' if has_script else '⬜'} 4. Draft & Audit Scene")
+
     qa1, qa2, qa3, qa4 = st.columns(4)
     if qa1.button("✍️ Co-Writer", use_container_width=True):
         st.session_state.active_page = "Screenplay Generator"; st.rerun()
