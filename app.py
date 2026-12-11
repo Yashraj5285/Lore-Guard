@@ -12,6 +12,7 @@ from fact_extractor import approve_candidate_fact, extract_candidates
 from ai_generator import generate_screenplay, repair_screenplay, generate_character_profile, transcribe_voice_prompt, dictate_screenplay_lines, extract_script_from_image, suggest_midscene_twists
 from integration import generate_and_check
 from export_utils import to_fountain, to_screenplay_pdf
+from tts_player import render_emotional_tts
 from studio_modules import render_plot_builder, render_alternative_endings, render_manuscript_archive, render_studio_settings, list_archived_stories
 
 
@@ -1454,59 +1455,7 @@ elif page == "Screenplay Generator":
                             st.toast(f"⚡ Injected '{tw.get('type', 'Twist')}' into Script Editor!")
                             st.rerun()
 
-    if st.session_state.screenplay.strip():
-        with st.expander("🔊 Audio Table Read (Listen to Screenplay Playback)", expanded=False):
-            lang_map = {
-                "English": "en-US",
-                "Bengali (বাংলা)": "bn-IN",
-                "Hindi (हिन्दी)": "hi-IN",
-                "Spanish": "es-ES",
-                "French": "fr-FR",
-            }
-            cur_lang = st.session_state.get("studio_language", "English")
-            bcp47 = lang_map.get(cur_lang, "en-US")
-            rate = st.slider("Playback Speed", 0.7, 1.5, 1.0, 0.1, key="tts_rate")
-            safe_json_text = json.dumps(st.session_state.screenplay)
-            tts_html = f"""
-            <div style="background: rgba(11, 17, 32, 0.92); border: 1px solid rgba(0, 245, 212, 0.4); border-radius: 10px; padding: 12px 16px; font-family: 'Courier New', monospace; color: #E2E8F0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
-                <button id="playBtn" style="background: linear-gradient(90deg, rgba(0,245,212,0.18), rgba(168,85,247,0.22)); color: #00F5D4; border: 1px solid #00F5D4; border-radius: 6px; padding: 8px 14px; font-weight: bold; cursor: pointer; font-family: inherit;">▶️ PLAY TABLE READ</button>
-                <button id="pauseBtn" style="background: rgba(56,189,248,0.15); color: #38BDF8; border: 1px solid #38BDF8; border-radius: 6px; padding: 8px 14px; font-weight: bold; cursor: pointer; font-family: inherit;">⏸️ PAUSE / RESUME</button>
-                <button id="stopBtn" style="background: rgba(244,63,94,0.15); color: #FDA4AF; border: 1px solid #F43F5E; border-radius: 6px; padding: 8px 14px; font-weight: bold; cursor: pointer; font-family: inherit;">⏹️ STOP</button>
-                <span id="ttsStatus" style="font-size: 0.82rem; color: #94A3B8; margin-left: auto;">Ready ({cur_lang} · {rate}x)</span>
-            </div>
-            <script>
-                const scriptText = {safe_json_text};
-                const statusEl = document.getElementById("ttsStatus");
-                document.getElementById("playBtn").onclick = () => {{
-                    if (!("speechSynthesis" in window)) {{
-                        statusEl.textContent = "Speech synthesis not supported in this browser.";
-                        return;
-                    }}
-                    window.speechSynthesis.cancel();
-                    const utter = new SpeechSynthesisUtterance(scriptText);
-                    utter.lang = "{bcp47}";
-                    utter.rate = {rate};
-                    utter.onstart = () => statusEl.textContent = "🎙️ Reading screenplay aloud...";
-                    utter.onend = () => statusEl.textContent = "✅ Table read complete.";
-                    utter.onerror = () => statusEl.textContent = "⚠️ Playback interrupted.";
-                    window.speechSynthesis.speak(utter);
-                }};
-                document.getElementById("pauseBtn").onclick = () => {{
-                    if (window.speechSynthesis.paused) {{
-                        window.speechSynthesis.resume();
-                        statusEl.textContent = "🎙️ Resumed playback...";
-                    }} else if (window.speechSynthesis.speaking) {{
-                        window.speechSynthesis.pause();
-                        statusEl.textContent = "⏸️ Paused.";
-                    }}
-                }};
-                document.getElementById("stopBtn").onclick = () => {{
-                    window.speechSynthesis.cancel();
-                    statusEl.textContent = "⏹️ Stopped.";
-                }};
-            </script>
-            """
-            components.html(tts_html, height=78)
+    render_emotional_tts(st.session_state.screenplay)
 
     with col_dl:
         if st.session_state.screenplay:
