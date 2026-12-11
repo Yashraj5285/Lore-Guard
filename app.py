@@ -1275,6 +1275,32 @@ elif page == "Screenplay Generator":
     st.divider()
     st.subheader("Screenplay Script Terminal")
 
+    if st.button("⚡ Load Contradiction Test Scene (Demo)", use_container_width=True):
+        chars = memory.setdefault("characters", {})
+        if "Mira" not in chars:
+            chars["Mira"] = {
+                "description": "Sharp, observant private detective investigating old colonial archives in Kolkata.",
+                "traits": ["observant", "calm", "analytical"],
+                "contradictory_traits": {"reckless": ["calm"]},
+                "known_facts": {"occupation": "detective", "lives_in": "Kolkata", "knows_language": "French"},
+            }
+        facts = memory.setdefault("established_facts", [])
+        if not any(f.get("subject") == "Mira" and f.get("predicate") == "lives_in" for f in facts):
+            facts.append({"id": f"F-{len(facts)+1:03d}", "subject": "Mira", "predicate": "lives_in", "value": "Kolkata", "severity": "high"})
+        if not any(f.get("subject") == "Mira" and f.get("predicate") == "knows_language" for f in facts):
+            facts.append({"id": f"F-{len(facts)+1:03d}", "subject": "Mira", "predicate": "knows_language", "value": "French", "severity": "high"})
+        persist_memory()
+        st.session_state.screenplay = (
+            "INT. ARCHIVE READING ROOM - NIGHT\n\n"
+            "Mira lives in Mumbai.\n"
+            "Mira knows German.\n\n"
+            "MIRA\n"
+            "I translated the 1920s letter from German right before my flight from Mumbai."
+        )
+        st.session_state.report = audit_lore(memory, st.session_state.screenplay, memory.get("characters", {}))
+        st.toast("⚡ Contradiction test scene loaded & audited! Check Consistency Report.")
+        st.rerun()
+
     if hasattr(st, "camera_input"):
         with st.expander("📸 Scan Handwritten Notes / Script via Camera", expanded=False):
             cam_photo = st.camera_input("Take a photo of handwritten script notes or a notebook page", key="script_cam_input")
