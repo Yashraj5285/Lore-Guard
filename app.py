@@ -378,6 +378,39 @@ if page == "Dashboard":
 
     st.divider()
 
+    col_demo1, col_demo2 = st.columns([2, 1])
+    with col_demo1:
+        st.caption("New here? Load a pre-built Kolkata Noir Mystery universe in 1 click to test canon checks immediately.")
+    with col_demo2:
+        if st.button("🚀 Load Sample Story World", use_container_width=True):
+            memory["characters"] = {
+                "Mira": {
+                    "description": "Sharp, observant private detective investigating old colonial archives in Kolkata.",
+                    "traits": ["observant", "calm", "analytical"],
+                    "contradictory_traits": {"reckless": ["calm"]},
+                    "known_facts": {"occupation": "detective", "lives_in": "Kolkata", "knows_language": "French"},
+                },
+                "Arjun": {
+                    "description": "Secretive senior archivist who guards restricted manuscripts at the National Library.",
+                    "traits": ["secretive", "loyal", "cautious"],
+                    "contradictory_traits": {"careless": ["cautious"]},
+                    "known_facts": {"occupation": "archivist", "lives_in": "Kolkata", "knows_language": "Bengali"},
+                },
+            }
+            memory["established_facts"] = [
+                {"id": "F-001", "subject": "Mira", "predicate": "occupation", "value": "detective", "severity": "high"},
+                {"id": "F-002", "subject": "Mira", "predicate": "lives_in", "value": "Kolkata", "severity": "high"},
+                {"id": "F-003", "subject": "Mira", "predicate": "knows_language", "value": "French", "severity": "high"},
+                {"id": "F-004", "subject": "Arjun", "predicate": "occupation", "value": "archivist", "severity": "high"},
+            ]
+            memory["world_rules"] = [
+                {"id": "R-001", "description": "Restricted archive vaults can only be opened after midnight with dual keys.", "severity": "high"},
+                {"id": "R-002", "description": "All coded letters in the 1920s collection are written in French.", "severity": "high"},
+            ]
+            persist_memory()
+            st.toast("🚀 Sample Mystery World loaded! Go to Write to generate or test contradictions.")
+            st.rerun()
+
     st.subheader("🧬 Character Matrix")
     characters = memory.get("characters", {})
 
