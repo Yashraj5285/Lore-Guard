@@ -1,3 +1,5 @@
+[![LoreGuard CI](https://github.com)](https://github.com)
+
 # 💠 LoreGuard AI
 
 An interactive screenplay co-writer and story continuity engine built by a 4-member student team using Python, Streamlit, and Google Gemini.
