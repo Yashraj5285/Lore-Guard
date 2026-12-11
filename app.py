@@ -690,6 +690,23 @@ elif page == "Screenplay Generator":
 
     st.divider()
     st.subheader("Screenplay Script Terminal")
+    uploaded_doc = st.file_uploader(
+        "📂 Upload existing draft (.txt, .md, or .pdf)",
+        type=["txt", "md", "pdf"],
+        key="script_doc_uploader",
+    )
+    if uploaded_doc is not None:
+        if uploaded_doc.name.lower().endswith(".pdf"):
+            from pypdf import PdfReader
+            reader = PdfReader(uploaded_doc)
+            extracted_txt = "\n\n".join((page.extract_text() or "") for page in reader.pages).strip()
+        else:
+            extracted_txt = uploaded_doc.getvalue().decode("utf-8", errors="replace").strip()
+        if extracted_txt and st.button("📥 Load Uploaded Script into Editor"):
+            st.session_state.screenplay = extracted_txt
+            st.session_state.report = None
+            st.toast(f"Loaded {uploaded_doc.name} into editor!")
+            st.rerun()
 
     screenplay = st.text_area(
         "Edit or paste screenplay text",
