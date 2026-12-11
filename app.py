@@ -475,7 +475,46 @@ header[data-testid="stHeader"]::before {
         font-size: 0.78rem;
     }
 }
+
+/* === HIGHLIGHTED SIDEBAR MODULE BUTTONS === */
+section[data-testid="stSidebar"] div[role="radiogroup"] {
+    gap: 0.42rem !important;
+}
+
+section[data-testid="stSidebar"] div[role="radiogroup"] label {
+    background: rgba(11, 17, 32, 0.72) !important;
+    border: 1px solid rgba(0, 245, 212, 0.18) !important;
+    border-radius: 8px !important;
+    padding: 0.5rem 0.75rem !important;
+    margin: 0 !important;
+    width: 100% !important;
+    cursor: pointer !important;
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+section[data-testid="stSidebar"] div[role="radiogroup"] label:hover {
+    background: rgba(0, 245, 212, 0.1) !important;
+    border-color: rgba(0, 245, 212, 0.55) !important;
+    transform: translateX(4px) !important;
+}
+
+/* Active Selected Sidebar Tab Highlight */
+section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
+    background: linear-gradient(90deg, rgba(0, 245, 212, 0.24), rgba(168, 85, 247, 0.28)) !important;
+    border: 1px solid #00F5D4 !important;
+    border-left: 4px solid #00F5D4 !important;
+    box-shadow: 0 0 18px rgba(0, 245, 212, 0.38), inset 0 0 10px rgba(168, 85, 247, 0.2) !important;
+    transform: translateX(4px) !important;
+}
+
+section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) p {
+    color: #00F5D4 !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.8px !important;
+    text-shadow: 0 0 8px rgba(0, 245, 212, 0.5) !important;
+}
 </style>
+
 
 
 
