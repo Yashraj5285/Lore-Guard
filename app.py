@@ -239,7 +239,63 @@ textarea, input {
         margin-bottom: 0.5rem;
     }
 }
+
+/* === CYBER HUD MOTION & ANIMATIONS === */
+@keyframes gridDrift {
+    0% { background-position: 0 0, 0 0, 0 0, 0 0; }
+    100% { background-position: 0 0, 0 0, 40px 40px, 40px 40px; }
+}
+
+@keyframes titleShimmer {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+@keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 12px rgba(0, 245, 212, 0.25); transform: scale(1); }
+    50% { box-shadow: 0 0 26px rgba(0, 245, 212, 0.65); transform: scale(1.015); }
+}
+
+@keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes coreRadar {
+    0%, 100% { stroke-opacity: 1; filter: drop-shadow(0 0 4px #00F5D4); }
+    50% { stroke-opacity: 0.45; filter: drop-shadow(0 0 12px #A855F7); }
+}
+
+.stApp {
+    animation: gridDrift 18s linear infinite;
+}
+
+.hud-title {
+    background-size: 200% auto !important;
+    animation: titleShimmer 6s ease infinite;
+}
+
+.hud-status-pill {
+    animation: pulseGlow 2.8s ease-in-out infinite;
+}
+
+.holo-panel, .hud-alert-ok, .hud-alert-conflict, [data-testid="stMetric"] {
+    animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.holo-panel:hover, [data-testid="stMetric"]:hover {
+    transform: translateY(-3px);
+    border-color: rgba(0, 245, 212, 0.75);
+    box-shadow: 0 8px 28px rgba(0, 245, 212, 0.22), inset 0 0 16px rgba(168, 85, 247, 0.12);
+}
+
+svg circle:first-of-type {
+    animation: coreRadar 3s ease-in-out infinite;
+}
 </style>
+
 """, unsafe_allow_html=True)
 
 MEMORY_FILE = Path(__file__).parent / "memory.json"
