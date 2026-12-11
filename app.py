@@ -1,6 +1,7 @@
 import streamlit as st
 import json
 import html
+import re
 from pathlib import Path
 
 from consistency_engine import load_memory, remember_scene, save_memory
@@ -8,6 +9,7 @@ from lore_guard import audit_lore
 from fact_extractor import approve_candidate_fact, extract_candidates
 from ai_generator import generate_screenplay, repair_screenplay
 from integration import generate_and_check
+from studio_modules import render_plot_builder, render_alternative_endings, render_manuscript_archive, render_studio_settings, list_archived_stories
 
 
 # ==========================================
@@ -406,19 +408,27 @@ if st.sidebar.button("🔄 Reload Cache", use_container_width=True):
 
 PAGES = [
     "Dashboard",
+    "Plot Builder",
+    "Screenplay Generator",
+    "Alternative Endings",
     "Character Studio",
     "Lore Manager",
-    "Screenplay Generator",
     "Consistency Report",
     "Story Branches",
+    "My Stories",
+    "Studio Settings",
 ]
 SHORT_LABELS = {
     "Dashboard": "🌐 Hub",
+    "Plot Builder": "📐 Plot",
+    "Screenplay Generator": "✍️ Write",
+    "Alternative Endings": "🎭 Endings",
     "Character Studio": "👥 Chars",
     "Lore Manager": "📚 Lore",
-    "Screenplay Generator": "✍️ Write",
     "Consistency Report": "🔍 Audit",
     "Story Branches": "🌳 Branches",
+    "My Stories": "🗂️ Archive",
+    "Studio Settings": "⚙️ Settings",
 }
 if "active_page" not in st.session_state:
     st.session_state.active_page = "Dashboard"
@@ -499,10 +509,21 @@ if page == "Dashboard":
 
     st.header("🌐 Command Dashboard")
 
-    col1, col2, col3 = st.columns(3)
-    col1.metric("Characters Indexed", len(memory.get("characters", {})))
-    col2.metric("Established Facts", len(memory.get("established_facts", [])))
-    col3.metric("Active Story Branches", len(st.session_state.branches))
+    col1, col2, col3, col4 = st.columns(4)
+    col1.metric("Saved Stories", max(1, len(list_archived_stories())))
+    col2.metric("Characters Indexed", len(memory.get("characters", {})))
+    col3.metric("Established Facts", len(memory.get("established_facts", [])))
+    col4.metric("Active Story Branches", len(st.session_state.branches))
+
+    qa1, qa2, qa3, qa4 = st.columns(4)
+    if qa1.button("✍️ Co-Writer", use_container_width=True):
+        st.session_state.active_page = "Screenplay Generator"; st.rerun()
+    if qa2.button("📐 Plot Builder", use_container_width=True):
+        st.session_state.active_page = "Plot Builder"; st.rerun()
+    if qa3.button("🎭 Alt Endings", use_container_width=True):
+        st.session_state.active_page = "Alternative Endings"; st.rerun()
+    if qa4.button("🗂️ My Stories", use_container_width=True):
+        st.session_state.active_page = "My Stories"; st.rerun()
 
     st.divider()
 
@@ -714,10 +735,14 @@ elif page == "Screenplay Generator":
         height=130
     )
 
-    genre = st.selectbox(
-        "Narrative Genre",
-        ["Mystery", "Drama", "Thriller", "Fantasy", "Science Fiction"]
-    )
+    c_g, c_l = st.columns(2)
+    with c_g:
+        genre = st.selectbox("Narrative Genre", ["Mystery", "Drama", "Thriller", "Fantasy", "Science Fiction"])
+    with c_l:
+        langs = ["English", "Bengali (বাংলা)", "Hindi (हिन्दी)", "Spanish", "French"]
+        cur_lang = st.session_state.get("studio_language", "English")
+        sel_lang = st.selectbox("Output Language", langs, index=langs.index(cur_lang) if cur_lang in langs else 0)
+        st.session_state.studio_language = sel_lang
 
     if st.button("Generate Screenplay", type="primary"):
         if not prompt.strip():
@@ -727,7 +752,7 @@ elif page == "Screenplay Generator":
                 result = generate_and_check(
                     generate_screenplay,
                     {
-                        "prompt": prompt,
+                        "prompt": f"{prompt} (Write in {sel_lang})" if sel_lang != "English" else prompt,
                         "genre": genre,
                         "memory": memory,
                         "characters": memory.get("characters", {}),
@@ -969,6 +994,18 @@ elif page == "Story Branches":
     else:
         st.info("Generate a screenplay in the Screenplay Generator module to populate multiverse branches.")
 
+
+elif page == "Plot Builder":
+    render_plot_builder(memory, persist_memory)
+
+elif page == "Alternative Endings":
+    render_alternative_endings(memory)
+
+elif page == "My Stories":
+    render_manuscript_archive(memory, persist_memory)
+
+elif page == "Studio Settings":
+    render_studio_settings(memory, persist_memory)
 
 # ==========================================
 # 11. FOOTER
