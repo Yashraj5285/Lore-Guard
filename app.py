@@ -18,7 +18,7 @@ st.set_page_config(
     page_title="LOREGUARD // AI CANON CORE",
     page_icon="💠",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="auto"
 )
 
 st.markdown("""
@@ -200,6 +200,42 @@ textarea, input {
     border: 1px solid rgba(0, 245, 212, 0.3) !important;
     color: #E2E8F0 !important;
     font-family: 'Courier New', Courier, monospace !important;
+}
+
+/* Mobile Responsive Optimizations */
+@media (max-width: 768px) {
+    .block-container {
+        padding-top: 1.2rem !important;
+        padding-left: 0.85rem !important;
+        padding-right: 0.85rem !important;
+    }
+    .hud-hero {
+        padding: 1rem 1.1rem;
+    }
+    .hud-title {
+        font-size: 1.5rem;
+        letter-spacing: 1px;
+    }
+    .hud-subtitle {
+        font-size: 0.8rem;
+    }
+    .holo-panel {
+        padding: 0.85rem 1rem;
+        font-size: 0.85rem;
+    }
+    div.stButton > button,
+    div.stDownloadButton > button,
+    div[data-testid="stFormSubmitButton"] > button {
+        width: 100% !important;
+        min-height: 46px !important;
+        font-size: 0.9rem !important;
+    }
+    textarea, input {
+        font-size: 16px !important;
+    }
+    [data-testid="stMetric"] {
+        margin-bottom: 0.5rem;
+    }
 }
 </style>
 """, unsafe_allow_html=True)
