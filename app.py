@@ -3,7 +3,7 @@ import json
 import html
 from pathlib import Path
 
-from consistency_engine import load_memory, save_memory
+from consistency_engine import load_memory, remember_scene, save_memory
 from lore_guard import audit_lore
 from fact_extractor import approve_candidate_fact, extract_candidates
 from ai_generator import generate_screenplay, repair_screenplay
@@ -506,6 +506,15 @@ if page == "Dashboard":
 # 6. CHARACTER STUDIO
 # ==========================================
 
+    st.subheader("📜 Scene Timeline History")
+    hist = memory.get("scene_history", [])
+    if not hist:
+        st.info("No scenes committed yet. Click **✅ Commit Scene to Timeline** in Screenplay Generator.")
+    else:
+        for sc in hist:
+            acts = ", ".join(f"{a.get('character')} {a.get('action')}" for a in sc.get("actions", [])) or "No actions logged"
+            st.markdown(f'<div class="holo-panel"><strong>[{html.escape(sc.get("scene_id","SCENE"))}] {html.escape(sc.get("title",""))}</strong><br/>Actions: {html.escape(acts)}</div>', unsafe_allow_html=True)
+
 elif page == "Character Studio":
 
     st.header("👥 Character Studio")
@@ -716,6 +725,13 @@ elif page == "Screenplay Generator":
                 file_name="loreguard_screenplay.txt",
                 mime="text/plain"
             )
+            if st.button("✅ Commit Scene to Timeline"):
+                ext = extract_candidates(st.session_state.screenplay)
+                idx = len(memory.get("scene_history", [])) + 1
+                remember_scene({"scene_id": f"scene_{idx:02d}", "title": f"Scene #{idx}", "actions": ext.get("candidate_actions", [])}, memory)
+                persist_memory()
+                st.toast(f"✅ Committed Scene #{idx} to Timeline!")
+                st.rerun()
 
 
 # ==========================================
