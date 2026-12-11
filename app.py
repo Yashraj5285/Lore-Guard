@@ -294,7 +294,78 @@ textarea, input {
 svg circle:first-of-type {
     animation: coreRadar 3s ease-in-out infinite;
 }
+
+/* === NEXT-LEVEL SCI-FI HUD MOTION === */
+@keyframes scanlineSweep {
+    0% { top: -30%; opacity: 0; }
+    20% { opacity: 0.7; }
+    80% { opacity: 0.7; }
+    100% { top: 130%; opacity: 0; }
+}
+
+@keyframes borderBreathe {
+    0%, 100% { border-color: rgba(0, 245, 212, 0.35); box-shadow: 0 0 22px rgba(0, 245, 212, 0.12); }
+    50% { border-color: rgba(168, 85, 247, 0.75); box-shadow: 0 0 38px rgba(168, 85, 247, 0.28); }
+}
+
+@keyframes dataStream {
+    to { stroke-dashoffset: -28; }
+}
+
+@keyframes floatSlow {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-4px); }
+}
+
+.hud-hero {
+    position: relative;
+    overflow: hidden;
+    animation: borderBreathe 5s ease-in-out infinite;
+}
+
+.hud-hero::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -30%;
+    width: 100%;
+    height: 28%;
+    background: linear-gradient(180deg, transparent, rgba(0, 245, 212, 0.14), transparent);
+    pointer-events: none;
+    animation: scanlineSweep 4.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Staggered Entrance for Metric Cards */
+[data-testid="column"]:nth-child(1) [data-testid="stMetric"] { animation-delay: 0.05s; }
+[data-testid="column"]:nth-child(2) [data-testid="stMetric"] { animation-delay: 0.14s; }
+[data-testid="column"]:nth-child(3) [data-testid="stMetric"] { animation-delay: 0.23s; }
+[data-testid="column"]:nth-child(4) [data-testid="stMetric"] { animation-delay: 0.32s; }
+
+[data-testid="stMetricValue"] {
+    display: inline-block;
+    animation: floatSlow 3.4s ease-in-out infinite;
+}
+
+/* Live Flowing Data Lines in Neural Lore Graph */
+svg line {
+    animation: dataStream 1.4s linear infinite;
+}
+
+/* Smooth Input Focus Glow */
+textarea:focus, input:focus {
+    border-color: #00F5D4 !important;
+    box-shadow: 0 0 18px rgba(0, 245, 212, 0.35), inset 0 0 8px rgba(168, 85, 247, 0.15) !important;
+    transition: all 0.25s ease !important;
+}
+
+/* Progress Bar Shimmer */
+div[data-testid="stProgress"] > div > div > div {
+    background: linear-gradient(90deg, #00F5D4, #38BDF8, #A855F7, #00F5D4) !important;
+    background-size: 200% 100% !important;
+    animation: titleShimmer 3s linear infinite !important;
+}
 </style>
+
 
 """, unsafe_allow_html=True)
 
