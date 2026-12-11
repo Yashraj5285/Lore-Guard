@@ -1102,9 +1102,7 @@ elif page == "Screenplay Generator":
                                 language=st.session_state.get("studio_language", "English"),
                             )
                             cur = st.session_state.screenplay.strip()
-                            st.session_state.screenplay = f"{cur}
-
-{formatted_lines}".strip() if cur else formatted_lines
+                            st.session_state.screenplay = f"{cur}\n\n{formatted_lines}".strip() if cur else formatted_lines
                             st.session_state.report = None
                             st.toast("🎬 Voice lines formatted and appended to Script Editor!")
                             st.rerun()
