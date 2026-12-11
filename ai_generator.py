@@ -31,11 +31,28 @@ def generate_screenplay(request: dict[str, Any]) -> dict[str, Any]:
     if not api_key:
         raise GenerationError("GEMINI_API_KEY missing in st.secrets.")
     client = _get_client(api_key)
-    res = client.models.generate_content(
-        model=_get_secret("GEMINI_MODEL", "gemini-3.5-flash-lite"),
-        contents=build_generation_prompt(request),
-        config={"response_mime_type": "application/json"},
-    )
+    import time
+    models = [_get_secret("GEMINI_MODEL", "gemini-3.5-flash-lite"), "gemini-3.1-flash-lite", "gemini-3-flash-preview"]
+    res, last_err = None, None
+    for m in dict.fromkeys(models):
+        for attempt in range(2):
+            try:
+                res = client.models.generate_content(
+                    model=m,
+                    contents=build_generation_prompt(request),
+                    config={"response_mime_type": "application/json"},
+                )
+                break
+            except Exception as e:
+                last_err = e
+                if "503" in str(e) or "UNAVAILABLE" in str(e):
+                    time.sleep(1.5)
+                    continue
+                raise
+        if res is not None:
+            break
+    if res is None:
+        raise GenerationError(f"All Gemini models temporarily busy: {last_err}")
     if not getattr(res, "text", None):
         raise GenerationError("Gemini returned empty response.")
     data = json.loads(res.text)
