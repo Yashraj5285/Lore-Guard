@@ -1,11 +1,10 @@
 from __future__ import annotations
 
+import json
 import os
 import re
 from typing import Literal
 from pydantic import BaseModel, Field
-from google import genai
-from google.genai import types
 
 # Canonical predicate vocabulary shared by all Person 2 components.
 _PREDICATE_ALIASES = {
@@ -17,7 +16,6 @@ _PREDICATE_ALIASES = {
 }
 
 
-# --- Pydantic Schemas for Structured LLM Output ---
 class CandidateFact(BaseModel):
     subject: str = Field(description="Character name, capitalized (e.g., 'Mira').")
     predicate: Literal["occupation", "knows_language", "lives_in"] = Field(
@@ -55,16 +53,35 @@ def normalize_value(value) -> str:
     return " ".join(str(value).strip().lower().split())
 
 
+def _get_deepseek_key() -> str | None:
+    key = os.environ.get("DEEPSEEK_API_KEY")
+    if key:
+        return key
+    try:
+        import streamlit as st
+        return st.secrets.get("DEEPSEEK_API_KEY")
+    except (ImportError, FileNotFoundError, RuntimeError):
+        return None
+
+
 def extract_candidates(screenplay_text: str, use_llm: bool = True) -> dict:
     """
-    Extract candidate facts/actions from screenplay prose using Gemini Structured Outputs,
+    Extract candidate facts/actions from screenplay prose using DeepSeek JSON mode,
     with automatic fallback to conservative regex rules if no API key is configured.
     """
-    api_key = os.environ.get("GEMINI_API_KEY")
+    api_key = _get_deepseek_key()
     if not use_llm or not api_key:
         return _extract_candidates_regex(screenplay_text)
 
-    client = genai.Client(api_key=api_key)
+    try:
+        from openai import OpenAI
+    except ImportError:
+        return _extract_candidates_regex(screenplay_text)
+
+    client = OpenAI(
+        api_key=api_key,
+        base_url=os.environ.get("DEEPSEEK_BASE_URL", "https://deepseek.com"),
+    )
 
     prompt = f"""
     Analyze the following screenplay excerpt and extract canonical character facts and physical actions.
@@ -72,28 +89,40 @@ def extract_candidates(screenplay_text: str, use_llm: bool = True) -> dict:
     - Extract concrete character actions (e.g., entering rooms, opening doors, taking items).
     - Place any dialogue, scene headings, or sentences without extractable facts/actions into 'ignored_sentences'.
 
+    Return valid JSON matching this exact structure:
+    {{
+      "candidate_facts": [
+        {{"subject": "Mira", "predicate": "occupation", "value": "detective", "confidence": 0.95, "status": "candidate", "source_text": "..."}}
+      ],
+      "candidate_actions": [
+        {{"character": "Mira", "action": "enters the archive", "confidence": 0.9, "status": "candidate", "source_text": "..."}}
+      ],
+      "ignored_sentences": [],
+      "requires_human_review": true
+    }}
+
     Screenplay text:
     {screenplay_text}
     """
 
     try:
-        response = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=ExtractionResult,
-                temperature=0.1,
-            ),
+        response = client.chat.completions.create(
+            model=os.environ.get("DEEPSEEK_MODEL", "deepseek-chat"),
+            messages=[
+                {"role": "system", "content": "Extract structured screenplay facts as valid JSON only."},
+                {"role": "user", "content": prompt},
+            ],
+            response_format={"type": "json_object"},
+            temperature=0.1,
         )
-        parsed = ExtractionResult.model_validate_json(response.text)
+        raw_text = response.choices[0].message.content or "{}"
+        parsed = ExtractionResult.model_validate_json(raw_text)
         result = parsed.model_dump()
-        # Ensure predicates are strictly normalized
         for fact in result["candidate_facts"]:
             fact["predicate"] = normalize_predicate(fact["predicate"])
         return result
     except Exception as e:
-        print(f"[Lore-Guard Warning] LLM extraction failed ({e}), falling back to regex.")
+        print(f"[Lore-Guard Warning] DeepSeek extraction failed ({e}), falling back to regex.")
         return _extract_candidates_regex(screenplay_text)
 
 

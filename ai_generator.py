@@ -1,7 +1,7 @@
-"""Gemini screenplay generation adapter.
+"""DeepSeek screenplay generation adapter.
 
-The module keeps the Gemini dependency lazy so the consistency checker and
-unit tests work without an API key. ``generate_screenplay`` is the callable
+The module keeps the OpenAI/DeepSeek dependency lazy so the consistency checker
+and unit tests work without an API key. ``generate_screenplay`` is the callable
 accepted by ``integration.generate_and_check``.
 """
 from __future__ import annotations
@@ -16,36 +16,47 @@ class GenerationError(RuntimeError):
 
 
 def generate_screenplay(request: dict[str, Any]) -> dict[str, Any]:
-    """Generate structured screenplay scenes or branches with Gemini."""
-    api_key = _setting("GEMINI_API_KEY")
+    """Generate structured screenplay scenes or branches with DeepSeek."""
+    api_key = _setting("DEEPSEEK_API_KEY")
     if not api_key:
-        raise GenerationError("GEMINI_API_KEY is not configured.")
+        raise GenerationError("DEEPSEEK_API_KEY is not configured.")
 
     try:
-        from google import genai
+        from openai import OpenAI
     except ImportError as error:
         raise GenerationError(
-            "The google-genai package is required for screenplay generation."
+            "The openai package is required for DeepSeek screenplay generation."
         ) from error
 
-    client = genai.Client(api_key=api_key)
-    response = client.models.generate_content(
-        model=_setting("GEMINI_MODEL", "gemini-3.5-flash-lite"),
-        contents=build_generation_prompt(request),
-        config={"response_mime_type": "application/json"},
+    client = OpenAI(
+        api_key=api_key,
+        base_url=_setting("DEEPSEEK_BASE_URL", "https://deepseek.com"),
     )
 
-    response_text = getattr(response, "text", None)
+    response = client.chat.completions.create(
+        model=_setting("DEEPSEEK_MODEL", "deepseek-chat"),
+        messages=[
+            {
+                "role": "system",
+                "content": "You are a screenplay generator for LoreGuard. Return only valid JSON.",
+            },
+            {"role": "user", "content": build_generation_prompt(request)},
+        ],
+        response_format={"type": "json_object"},
+        temperature=0.7,
+    )
+
+    response_text = response.choices[0].message.content if response.choices else None
     if not response_text:
-        raise GenerationError("Gemini returned an empty response.")
+        raise GenerationError("DeepSeek returned an empty response.")
 
     try:
         result = json.loads(response_text)
     except json.JSONDecodeError as error:
-        raise GenerationError("Gemini returned invalid JSON.") from error
+        raise GenerationError("DeepSeek returned invalid JSON.") from error
 
     if not isinstance(result, dict):
-        raise GenerationError("Gemini response must be a JSON object.")
+        raise GenerationError("DeepSeek response must be a JSON object.")
     return result
 
 
@@ -112,3 +123,4 @@ def _setting(name: str, default: str | None = None) -> str | None:
         secret_value = None
 
     return secret_value or default
+
