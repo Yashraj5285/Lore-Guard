@@ -718,11 +718,24 @@ elif page == "Consistency Report":
         if issues:
             for issue in issues:
                 sev = html.escape(str(issue.get("severity", "ALERT")).upper())
-                desc = html.escape(str(issue.get("description", "Issue detected")))
+                src = html.escape(str(issue.get("source") or issue.get("kind") or "CANON-RULE"))
+                desc = html.escape(str(issue.get("description") or issue.get("message") or "Issue detected"))
                 st.markdown(
-                    f'<div class="hud-alert-conflict">⚠️ <strong>[{sev}]</strong> {desc}</div>',
+                    f'<div class="hud-alert-conflict">⚠️ <strong>[{sev}]</strong> <span style="background:rgba(244,63,94,0.25);padding:2px 6px;border-radius:4px;">📌 CITATION: {src}</span><br/>{desc}</div>',
                     unsafe_allow_html=True
                 )
+
+        st.divider()
+        st.subheader("📑 Structured Canon Bible vs. Audited Draft")
+        c_canon, c_draft = st.columns(2)
+        with c_canon:
+            st.caption("ACTIVE CANON FACTS & WORLD RULES")
+            canon_lines = [f"[{f.get('id','FACT')}] {f.get('subject')} · {f.get('predicate')} = {f.get('value')}" for f in memory.get("established_facts", [])]
+            canon_lines += [f"[{r.get('id','RULE')}] {r.get('description')}" for r in memory.get("world_rules", [])]
+            st.markdown(f'<div class="holo-panel">{html.escape(chr(10).join(canon_lines) or "No canon facts locked yet.")}</div>', unsafe_allow_html=True)
+        with c_draft:
+            st.caption("AUDITED DRAFT TEXT")
+            st.markdown(f'<div class="holo-panel">{html.escape(st.session_state.screenplay or "No draft text loaded.")}</div>', unsafe_allow_html=True)
         else:
             st.markdown(
                 '<div class="hud-alert-ok">✅ ZERO CONTRADICTIONS DETECTED // CANON VERIFIED</div>',

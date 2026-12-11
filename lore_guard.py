@@ -39,6 +39,7 @@ def audit_lore(lore, story_text, characters):
                 issues.append({
                     "severity": "High",
                     "type": "Character contradiction",
+                    "source": fact.get("id", "CANON-FACT"),
                     "description": (
                         f"{candidate['subject']} has '{candidate['predicate']}' "
                         f"as '{candidate['value']}' in the story, but established "
@@ -62,6 +63,7 @@ def audit_lore(lore, story_text, characters):
                 issue = {
                     "severity": "High",
                     "type": "World-rule violation",
+                    "source": rule.get("id", "WORLD-RULE"),
                     "description": (
                         f"Story conflicts with world rule "
                         f"'{rule.get('description', rule.get('id', rule_predicate))}': "
