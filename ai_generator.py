@@ -58,6 +58,10 @@ def generate_screenplay(request: dict[str, Any]) -> dict[str, Any]:
     data = json.loads(res.text)
     if not isinstance(data, dict):
         raise GenerationError("Invalid JSON object.")
+    for b in data.get("branches", []) if isinstance(data.get("branches"), list) else []:
+        if isinstance(b, dict):
+            for k in ("assertions", "actions", "suggested_traits"):
+                b[k] = [x for x in (b.get(k) or []) if isinstance(x, dict)]
     return data
 
 def build_generation_prompt(request: dict[str, Any]) -> str:
