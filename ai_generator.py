@@ -273,3 +273,38 @@ def transcribe_voice_prompt(audio_bytes: bytes, mime_type: str = "audio/wav", la
                     continue
                 raise
     raise GenerationError("Could not transcribe voice note right now; please retry.")
+
+
+def dictate_screenplay_lines(audio_bytes: bytes, mime_type: str = "audio/wav", memory: dict[str, Any] | None = None, language: str = "English") -> str:
+    """Convert spoken voice notes directly into properly formatted screenplay lines."""
+    api_key = _get_secret("GEMINI_API_KEY")
+    if not api_key:
+        raise GenerationError("GEMINI_API_KEY missing in st.secrets.")
+    client = _get_client(api_key)
+    from google.genai import types
+    chars = list(((memory or {}).get("characters") or {}).keys())
+    lang_hint = f"Write dialogue and action lines in {language} (keep standard INT./EXT. headers clear)." if language != "English" else "Write in English."
+    prompt = (
+        "Listen to this voice recording from a screenwriter and convert what they say directly into "
+        "properly formatted screenplay text (using INT./EXT. scene headings, uppercase CHARACTER cues, dialogue, and crisp present-tense action lines). "
+        f"Known characters in this universe: {json.dumps(chars, ensure_ascii=False)}. "
+        f"{lang_hint} Return ONLY the formatted screenplay lines with no markdown fences or commentary."
+    )
+    import time
+    models = [_get_secret("GEMINI_MODEL", "gemini-3.5-flash-lite"), "gemini-3.1-flash-lite", "gemini-3-flash-preview"]
+    audio_part = types.Part.from_bytes(data=audio_bytes, mime_type=mime_type)
+    for m in dict.fromkeys(models):
+        for _ in range(2):
+            try:
+                res = client.models.generate_content(
+                    model=m,
+                    contents=[prompt, audio_part],
+                )
+                if getattr(res, "text", None):
+                    return res.text.strip()
+            except Exception as e:
+                if "503" in str(e) or "UNAVAILABLE" in str(e):
+                    time.sleep(1.5)
+                    continue
+                raise
+    raise GenerationError("Could not convert voice dictation right now; please retry.")

@@ -7,7 +7,7 @@ from pathlib import Path
 from consistency_engine import load_memory, remember_scene, save_memory
 from lore_guard import audit_lore
 from fact_extractor import approve_candidate_fact, extract_candidates
-from ai_generator import generate_screenplay, repair_screenplay, generate_character_profile, transcribe_voice_prompt
+from ai_generator import generate_screenplay, repair_screenplay, generate_character_profile, transcribe_voice_prompt, dictate_screenplay_lines
 from integration import generate_and_check
 from export_utils import to_fountain, to_screenplay_pdf
 from studio_modules import render_plot_builder, render_alternative_endings, render_manuscript_archive, render_studio_settings, list_archived_stories
@@ -1086,6 +1086,29 @@ elif page == "Screenplay Generator":
 
     st.divider()
     st.subheader("Screenplay Script Terminal")
+
+    if hasattr(st, "audio_input"):
+        with st.expander("🎙️ Voice-to-Screenplay Direct Dictation (Append to Script)", expanded=False):
+            editor_clip = st.audio_input("Speak dialogue or scene action to append directly to your script", key="voice_editor_mic")
+            if editor_clip is not None:
+                if st.button("🎬 Convert Voice & Append to Script Editor", type="primary", use_container_width=True):
+                    with st.spinner("Formatting spoken lines into screenplay script..."):
+                        try:
+                            formatted_lines = dictate_screenplay_lines(
+                                editor_clip.getvalue(),
+                                mime_type=editor_clip.type or "audio/wav",
+                                memory=memory,
+                                language=st.session_state.get("studio_language", "English"),
+                            )
+                            cur = st.session_state.screenplay.strip()
+                            st.session_state.screenplay = f"{cur}
+
+{formatted_lines}".strip() if cur else formatted_lines
+                            st.session_state.report = None
+                            st.toast("🎬 Voice lines formatted and appended to Script Editor!")
+                            st.rerun()
+                        except Exception as err:
+                            st.error(f"Voice dictation failed: {err}")
     uploaded_doc = st.file_uploader(
         "📂 Upload existing draft (.txt, .md, or .pdf)",
         type=["txt", "md", "pdf"],
