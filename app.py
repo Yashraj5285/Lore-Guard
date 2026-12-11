@@ -22,7 +22,7 @@ st.set_page_config(
     page_title="LOREGUARD // AI CANON CORE",
     page_icon="💠",
     layout="wide",
-    initial_sidebar_state="auto"
+    initial_sidebar_state="expanded"
 )
 
 st.markdown("""
@@ -513,7 +513,38 @@ section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked)
     letter-spacing: 0.8px !important;
     text-shadow: 0 0 8px rgba(0, 245, 212, 0.5) !important;
 }
+
+/* === ALWAYS-VISIBLE GLOWING SIDEBAR TOGGLE BUTTON === */
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="collapsedControl"],
+button[kind="headerNoPadding"] {
+    opacity: 1 !important;
+    visibility: visible !important;
+    background: linear-gradient(90deg, rgba(0, 245, 212, 0.22), rgba(168, 85, 247, 0.25)) !important;
+    border: 1px solid #00F5D4 !important;
+    border-radius: 8px !important;
+    box-shadow: 0 0 14px rgba(0, 245, 212, 0.45) !important;
+    color: #00F5D4 !important;
+    transition: all 0.25s ease !important;
+}
+
+[data-testid="stSidebarCollapsedControl"]:hover,
+[data-testid="collapsedControl"]:hover,
+button[kind="headerNoPadding"]:hover {
+    background: #00F5D4 !important;
+    color: #050811 !important;
+    transform: scale(1.08) !important;
+    box-shadow: 0 0 22px rgba(0, 245, 212, 0.85) !important;
+}
+
+[data-testid="stSidebarCollapsedControl"] svg,
+[data-testid="collapsedControl"] svg {
+    fill: currentColor !important;
+    width: 1.25rem !important;
+    height: 1.25rem !important;
+}
 </style>
+
 
 
 
