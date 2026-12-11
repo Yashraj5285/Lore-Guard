@@ -5,7 +5,7 @@ from pathlib import Path
 
 from consistency_engine import load_memory, save_memory
 from lore_guard import audit_lore
-from fact_extractor import extract_candidates
+from fact_extractor import approve_candidate_fact, extract_candidates
 from ai_generator import generate_screenplay
 from integration import generate_and_check
 
@@ -619,14 +619,31 @@ elif page == "Consistency Report":
         st.subheader("Extracted Candidate Facts")
         extracted = extract_candidates(st.session_state.screenplay)
 
-        for fact in extracted["candidate_facts"]:
+        existing_keys = {
+            (str(f.get("subject", "")).strip().lower(), str(f.get("predicate", "")).strip().lower(), str(f.get("value", "")).strip().lower())
+            for f in memory.get("established_facts", [])
+        }
+        for idx, fact in enumerate(extracted["candidate_facts"]):
             subj = html.escape(str(fact["subject"]))
             pred = html.escape(str(fact["predicate"]))
             val = html.escape(str(fact["value"]))
-            st.markdown(
-                f'<div class="holo-panel">▸ <strong>{subj}</strong> — {pred}: {val}</div>',
-                unsafe_allow_html=True
-            )
+            c_info, c_btn = st.columns([4, 1])
+            with c_info:
+                st.markdown(
+                    f'<div class="holo-panel">▸ <strong>{subj}</strong> — {pred}: {val}</div>',
+                    unsafe_allow_html=True
+                )
+            with c_btn:
+                fkey = (str(fact["subject"]).strip().lower(), str(fact["predicate"]).strip().lower(), str(fact["value"]).strip().lower())
+                if fkey in existing_keys:
+                    st.button("✅ Locked", key=f"locked_{idx}", disabled=True)
+                elif st.button("➕ Lock into Canon", key=f"lock_fact_{idx}"):
+                    facts = memory.setdefault("established_facts", [])
+                    approved = approve_candidate_fact(fact, f"F-{len(facts) + 1:03d}")
+                    facts.append(approved)
+                    persist_memory()
+                    st.toast(f"Locked {fact['subject']} ({fact['predicate']}: {fact['value']}) into Canon!")
+                    st.rerun()
 
         st.caption(
             f"{len(extracted['ignored_sentences'])} sentence(s) bypassed by extractor."
