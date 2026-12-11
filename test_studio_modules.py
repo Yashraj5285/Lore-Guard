@@ -72,3 +72,40 @@ def test_list_archived_stories_reads_json(tmp_path, monkeypatch):
     assert items[0]["title"] == "Test Mystery"
     assert items[0]["chars"] == 1
     assert items[0]["facts"] == 1
+
+def test_transcribe_voice_prompt_mocked(monkeypatch):
+    import ai_generator
+
+    class DummyModels:
+        def generate_content(self, model, contents):
+            assert len(contents) == 2
+            assert "Bengali" in contents[0]
+            return type("Resp", (), {"text": "  Mira enters the dark archive vault.  "})()
+
+    class DummyClient:
+        models = DummyModels()
+
+    monkeypatch.setattr(ai_generator, "_get_secret", lambda name, default=None: "fake-key" if name == "GEMINI_API_KEY" else default)
+    monkeypatch.setattr(ai_generator, "_get_client", lambda key: DummyClient())
+
+    result = ai_generator.transcribe_voice_prompt(b"RIFFfakewav", mime_type="audio/wav", language="Bengali (বাংলা)")
+    assert result == "Mira enters the dark archive vault."
+
+def test_dictate_screenplay_lines_mocked(monkeypatch):
+    import ai_generator
+
+    class DummyModels:
+        def generate_content(self, model, contents):
+            assert "Mira" in contents[0]
+            return type("Resp", (), {"text": "INT. ARCHIVE VAULT - NIGHT\n\nMIRA\nWhere is the cipher?"})()
+
+    class DummyClient:
+        models = DummyModels()
+
+    monkeypatch.setattr(ai_generator, "_get_secret", lambda name, default=None: "fake-key" if name == "GEMINI_API_KEY" else default)
+    monkeypatch.setattr(ai_generator, "_get_client", lambda key: DummyClient())
+
+    mem = {"characters": {"Mira": {"traits": ["observant"]}}}
+    result = ai_generator.dictate_screenplay_lines(b"RIFFfakewav", memory=mem, language="English")
+    assert "INT. ARCHIVE VAULT - NIGHT" in result
+    assert "MIRA" in result
