@@ -707,14 +707,6 @@ with st.sidebar.expander(f"👤 {st.session_state.current_user or 'Guest Writer'
                         st.rerun()
                     else:
                         st.error("Invalid username or PIN.")
-if has_api_key():
-    st.sidebar.success("🔑 API Key active via st.secrets")
-else:
-    st.sidebar.error("⚠️ GEMINI_API_KEY missing in st.secrets")
-if st.sidebar.button("🔄 Reload Cache", use_container_width=True):
-    cached_load_memory.clear()
-    st.session_state.memory = cached_load_memory(str(get_user_memory_path()))
-    st.rerun()
 
 PAGES = [
     "Home",
@@ -811,6 +803,15 @@ if uploaded_mem is not None:
         st.sidebar.error(f"Could not read JSON: {e}")
 
 st.sidebar.caption("CANON CORE // STORYTELLING WORKSPACE")
+st.sidebar.divider()
+if has_api_key():
+    st.sidebar.success("🔑 API Key active via st.secrets")
+else:
+    st.sidebar.error("⚠️ GEMINI_API_KEY missing in st.secrets")
+if st.sidebar.button("🔄 Reload Cache", use_container_width=True):
+    cached_load_memory.clear()
+    st.session_state.memory = cached_load_memory(str(get_user_memory_path()))
+    st.rerun()
 
 
 # ==========================================
