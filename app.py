@@ -279,29 +279,34 @@ def render_lore_graph(mem: dict) -> str:
     import math
     chars = list((mem.get("characters") or {}).items())
     facts = mem.get("established_facts") or []
-    w, h, cx, cy = 760, 420, 380, 210
+    w, h, cx, cy = 860, 480, 430, 290
     nodes = [(cx, cy, "CANON CORE", "#00F5D4", 24)]
     edges = []
     for i, (cname, prof) in enumerate(chars):
         ang = (2 * math.pi * i / max(1, len(chars))) - math.pi / 2
-        px, py = int(cx + 135 * math.cos(ang)), int(cy + 115 * math.sin(ang))
-        edges.append((cx, cy, px, py, "rgba(0,245,212,0.45)"))
+        px, py = int(cx + 120 * math.cos(ang)), int(cy + 100 * math.sin(ang))
+        edges.append((cx, cy, px, py, "rgba(0,245,212,0.5)"))
         nodes.append((px, py, cname, "#A855F7", 18))
-        sats = [f"trait:{t}" for t in prof.get("traits", [])[:2]] + [
-            f"{f.get('predicate')}:{f.get('value')}" for f in facts
+        sats = [f"trait: {t}" for t in prof.get("traits", [])[:2]] + [
+            f"{f.get('predicate')}: {f.get('value')}" for f in facts
             if str(f.get("subject", "")).strip().lower() == cname.strip().lower()
         ]
-        for j, lbl in enumerate(sats[:4]):
-            sa = ang + (j - (len(sats[:4]) - 1) / 2) * 0.45
-            sx = max(65, min(w - 65, int(px + 105 * math.cos(sa))))
-            sy = max(30, min(h - 30, int(py + 90 * math.sin(sa))))
-            edges.append((px, py, sx, sy, "rgba(168,85,247,0.4)"))
-            nodes.append((sx, sy, lbl[:20], "#38BDF8", 11))
-    out = [f'<svg viewBox="0 0 {w} {h}" style="width:100%;max-height:420px;background:#080d1a;border:1px solid #00F5D4;border-radius:12px;">']
+        sats = sats[:4]
+        for j, lbl in enumerate(sats):
+            sa = ang + (j - (len(sats) - 1) / 2) * 0.85
+            sx = max(95, min(w - 95, int(px + 165 * math.cos(sa))))
+            sy = max(40, min(h - 40, int(py + 135 * math.sin(sa))))
+            edges.append((px, py, sx, sy, "rgba(168,85,247,0.45)"))
+            nodes.append((sx, sy, lbl[:24], "#38BDF8", 11))
+    out = [f'<svg viewBox="0 0 {w} {h}" style="width:100%;max-height:470px;background:#080d1a;border:1px solid #00F5D4;border-radius:12px;">']
     for x1, y1, x2, y2, c in edges:
-        out.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{c}" stroke-width="1.5"/>')
+        out.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{c}" stroke-width="1.5" stroke-dasharray="4 3"/>')
     for x, y, l, c, r in nodes:
-        out.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#050811" stroke="{c}" stroke-width="2.5"/><text x="{x}" y="{y+r+14}" fill="#E2E8F0" font-size="11" font-family="monospace" text-anchor="middle">{html.escape(str(l))}</text>')
+        txt = html.escape(str(l))
+        bw = max(64, len(txt) * 7 + 14)
+        out.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#050811" stroke="{c}" stroke-width="2.5"/>')
+        out.append(f'<rect x="{x - bw//2}" y="{y + r + 4}" width="{bw}" height="18" rx="4" fill="#050811" stroke="{c}" stroke-width="0.8"/>')
+        out.append(f'<text x="{x}" y="{y + r + 16}" fill="#E2E8F0" font-size="11" font-family="monospace" text-anchor="middle">{txt}</text>')
     return "".join(out) + "</svg>"
 
 def persist_memory():
