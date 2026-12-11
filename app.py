@@ -647,6 +647,7 @@ if st.sidebar.button("🔄 Reload Cache", use_container_width=True):
     st.rerun()
 
 PAGES = [
+    "Home",
     "Dashboard",
     "Plot Builder",
     "Screenplay Generator",
@@ -659,6 +660,7 @@ PAGES = [
     "Studio Settings",
 ]
 SHORT_LABELS = {
+    "Home": "🏠 Home",
     "Dashboard": "🌐 Hub",
     "Plot Builder": "📐 Plot",
     "Screenplay Generator": "✍️ Write",
@@ -671,7 +673,7 @@ SHORT_LABELS = {
     "Studio Settings": "⚙️ Settings",
 }
 if "active_page" not in st.session_state:
-    st.session_state.active_page = "Dashboard"
+    st.session_state.active_page = "Home"
 
 def _sync_from_sidebar():
     st.session_state.active_page = st.session_state.sidebar_nav
@@ -742,10 +744,94 @@ st.sidebar.caption("CANON CORE // STORYTELLING WORKSPACE")
 
 
 # ==========================================
-# 5. DASHBOARD
+# 5. AESTHETIC LANDING PAGE (HOME)
 # ==========================================
 
-if page == "Dashboard":
+if page == "Home":
+
+    st.markdown("""
+    <div style="background: linear-gradient(135deg, rgba(11, 17, 32, 0.92) 0%, rgba(28, 16, 56, 0.88) 55%, rgba(6, 40, 48, 0.88) 100%); border: 1px solid rgba(0, 245, 212, 0.45); border-radius: 16px; padding: 2.6rem 2.2rem; box-shadow: 0 12px 45px rgba(0, 245, 212, 0.14), inset 0 0 30px rgba(168, 85, 247, 0.12); margin-bottom: 1.6rem; position: relative; overflow: hidden;">
+        <div style="font-family: 'Courier New', monospace; color: #00F5D4; font-size: 0.82rem; letter-spacing: 2.5px; text-transform: uppercase; margin-bottom: 0.6rem;">
+            ✦ NEXT-GEN AI SCREENWRITING &amp; CONTINUITY STUDIO
+        </div>
+        <h1 style="font-size: 2.7rem; font-weight: 900; line-height: 1.15; margin: 0 0 0.9rem 0; background: linear-gradient(90deg, #FFFFFF 0%, #00F5D4 48%, #A855F7 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            Write Cinema-Grade Scripts Without Breaking Your Story World.
+        </h1>
+        <p style="font-family: 'Segoe UI', sans-serif; color: #CBD5E1; font-size: 1.08rem; max-width: 760px; line-height: 1.65; margin-bottom: 1.4rem;">
+            Draft multi-branch scenes, dictate dialogue by voice, architect six-stage dramatic arcs, and verify every line against your deterministic Canon Memory Engine in real time.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; font-family: 'Courier New', monospace; font-size: 0.8rem;">
+            <span style="padding: 5px 12px; border-radius: 999px; background: rgba(0,245,212,0.14); border: 1px solid rgba(0,245,212,0.5); color: #00F5D4;">⚡ GEMINI MULTIMODAL ENGINE</span>
+            <span style="padding: 5px 12px; border-radius: 999px; background: rgba(168,85,247,0.16); border: 1px solid rgba(168,85,247,0.5); color: #E9D5FF;">🔍 DETERMINISTIC CANON AUDIT</span>
+            <span style="padding: 5px 12px; border-radius: 999px; background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.5); color: #BAE6FD;">🎙️ VOICE DICTATION &amp; TABLE READ</span>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    cta1, cta2, cta3 = st.columns([1.2, 1.2, 1])
+    with cta1:
+        if st.button("🚀 Enter Command Dashboard", type="primary", use_container_width=True):
+            st.session_state.active_page = "Dashboard"
+            st.rerun()
+    with cta2:
+        if st.button("✍️ Open AI Screenplay Co-Writer", use_container_width=True):
+            st.session_state.active_page = "Screenplay Generator"
+            st.rerun()
+    with cta3:
+        if st.button("📐 Launch Plot Builder", use_container_width=True):
+            st.session_state.active_page = "Plot Builder"
+            st.rerun()
+
+    st.divider()
+    st.subheader("✨ Studio Capabilities")
+
+    r1c1, r1c2, r1c3 = st.columns(3)
+    with r1c1:
+        st.markdown("""
+        <div class="holo-panel" style="min-height: 175px;">
+            <strong style="color:#00F5D4; font-size:1.05rem;">🎬 Multi-Branch Scene Synthesis</strong><br/><br/>
+            Generate 3 parallel screenplay directions (Suspense, Subtext Dialogue, High-Stakes Cliffhanger) with automatic model fallback.
+        </div>
+        """, unsafe_allow_html=True)
+    with r1c2:
+        st.markdown("""
+        <div class="holo-panel" style="min-height: 175px;">
+            <strong style="color:#A855F7; font-size:1.05rem;">🔍 Cited Continuity Auditor</strong><br/><br/>
+            Catch plot holes and character contradictions with exact Fact &amp; Rule IDs (F-001, R-001) and 1-click AI auto-repair.
+        </div>
+        """, unsafe_allow_html=True)
+    with r1c3:
+        st.markdown("""
+        <div class="holo-panel" style="min-height: 175px;">
+            <strong style="color:#38BDF8; font-size:1.05rem;">🎙️ Voice Studio &amp; Table Read</strong><br/><br/>
+            Speak raw ideas into formatted Hollywood sluglines and listen to live multilingual audio playback of your script.
+        </div>
+        """, unsafe_allow_html=True)
+
+    r2c1, r2c2, r2c3 = st.columns(3)
+    with r2c1:
+        st.markdown("""
+        <div class="holo-panel" style="min-height: 175px;">
+            <strong style="color:#00F5D4; font-size:1.05rem;">📐 Six-Stage Dramatic Arc</strong><br/><br/>
+            Map Introduction, Inciting Incident, Rising Action, Climax, Falling Action, and Resolution with AI beat outlining.
+        </div>
+        """, unsafe_allow_html=True)
+    with r2c2:
+        st.markdown("""
+        <div class="holo-panel" style="min-height: 175px;">
+            <strong style="color:#A855F7; font-size:1.05rem;">🎭 Canon-Audited Endings</strong><br/><br/>
+            Compare Happy, Sad, Unexpected Twist, and Open endings side by side—each verified against your story rules.
+        </div>
+        """, unsafe_allow_html=True)
+    with r2c3:
+        st.markdown("""
+        <div class="holo-panel" style="min-height: 175px;">
+            <strong style="color:#38BDF8; font-size:1.05rem;">🌐 Multilingual &amp; Pro Export</strong><br/><br/>
+            Write in English, Bengali, Hindi, Spanish, or French and export production-ready .FOUNTAIN, .PDF, and .JSON files.
+        </div>
+        """, unsafe_allow_html=True)
+
+elif page == "Dashboard":
 
     st.header("🌐 Command Dashboard")
 
