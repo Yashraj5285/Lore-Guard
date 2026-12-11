@@ -1,57 +1,46 @@
-# LoreGuard AI
+# 💠 LoreGuard AI
 
-LoreGuard combines Gemini screenplay generation with a deterministic memory
-and consistency checker. The Streamlit UI is in `app.py`.
+**LoreGuard AI** is an interactive storytelling and screenplay co-writer powered by Google Gemini and a deterministic story-memory engine. It helps writers and world-builders generate multi-branch scenes while automatically detecting character and plot contradictions against an established canon vault.
 
-## Setup
+🌐 **Live App:** [https://streamlit.app](https://streamlit.app)
 
-Use Python 3.10 or newer, then install dependencies:
+---
 
-```bash
-python -m pip install -r requirements.txt
-```
+## ✨ Key Features
 
-Set the Gemini key before starting the app:
+* **Screenplay Synthesizer:** Generates multiple narrative branches from a scene prompt and genre using `gemini-3.5-flash-lite`.
+* **Canon Lore Vault (`memory.json`):** Stores character bios, personality traits, world rules, and established facts.
+* **Deterministic Consistency Engine:** Extracts facts and actions from generated or pasted scripts and flags continuity contradictions with an integrity score.
+* **Cyber-HUD Interface:** Custom dark-mode Streamlit interface with glassmorphism panels and interactive branch inspection.
 
-```bash
-export GEMINI_API_KEY="your-key"
-streamlit run app.py
-```
+---
 
-The optional `GEMINI_MODEL` environment variable selects the model and defaults
-to `gemini-2.0-flash`. Never commit `.env` files or API keys.
+## 🛠️ Tech Stack
 
-## Integration contract
+* **Frontend:** Python, Streamlit (Custom CSS HUD)
+* **AI Engine:** Google GenAI SDK (`gemini-3.5-flash-lite`), Pydantic
+* **Core Logic:** Deterministic rule & schema validation (`consistency_engine.py`, `lore_guard.py`, `fact_extractor.py`)
 
-`ai_generator.generate_screenplay(request)` returns structured JSON containing
-one or more scenes under `branches`. Each scene may contain `assertions`,
-`actions`, `suggested_traits`, and `screenplay_text`.
+---
 
-`integration.generate_and_check()` validates that output and checks every scene
-against `memory.json`:
+## 🚀 Run Locally
 
-```python
-from ai_generator import generate_screenplay
-from consistency_engine import load_memory
-from integration import generate_and_check
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com
+   cd LoreGuard-AI
+   ```
 
-result = generate_and_check(
-    generate_screenplay,
-    {"prompt": "Mira finds a hidden letter", "branch_count": 3},
-    load_memory("memory.json"),
-    branches=True,
-)
-```
+2. **Create a virtual environment and install dependencies:**
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
 
-The result contains `ok`, `error`, `generated`, and checked `results`. Invalid
-AI output is returned as a controlled error instead of crashing the frontend.
-
-## Tests
-
-Run the complete suite from the repository root:
-
-```bash
-python -m unittest discover -v
-```
-
-The tests use fake generators and do not require a Gemini API key.
+3. **Set your Gemini API key and launch:**
+   ```bash
+   export GEMINI_API_KEY="your-api-key-here"
+   export GEMINI_MODEL="gemini-3.5-flash-lite"
+   streamlit run app.py
+   ```
