@@ -20,7 +20,7 @@ from studio_modules import render_plot_builder, render_alternative_endings, rend
 
 st.set_page_config(
     page_title="LOREGUARD // AI CANON CORE",
-    page_icon="💠",
+    page_icon=str(Path(__file__).parent / "assets" / "app_icon.png"),
     layout="wide",
     initial_sidebar_state="expanded"
 )
