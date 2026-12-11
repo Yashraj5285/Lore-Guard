@@ -8,7 +8,7 @@ from pathlib import Path
 from consistency_engine import load_memory, remember_scene, save_memory
 from lore_guard import audit_lore
 from fact_extractor import approve_candidate_fact, extract_candidates
-from ai_generator import generate_screenplay, repair_screenplay, generate_character_profile, transcribe_voice_prompt, dictate_screenplay_lines
+from ai_generator import generate_screenplay, repair_screenplay, generate_character_profile, transcribe_voice_prompt, dictate_screenplay_lines, extract_script_from_image
 from integration import generate_and_check
 from export_utils import to_fountain, to_screenplay_pdf
 from studio_modules import render_plot_builder, render_alternative_endings, render_manuscript_archive, render_studio_settings, list_archived_stories
@@ -1173,6 +1173,26 @@ elif page == "Screenplay Generator":
 
     st.divider()
     st.subheader("Screenplay Script Terminal")
+
+    if hasattr(st, "camera_input"):
+        with st.expander("📸 Scan Handwritten Notes / Script via Camera", expanded=False):
+            cam_photo = st.camera_input("Take a photo of handwritten script notes or a notebook page", key="script_cam_input")
+            if cam_photo is not None:
+                if st.button("🔍 Scan Photo & Append to Script Editor", type="primary", use_container_width=True):
+                    with st.spinner("Reading script notes via Gemini Vision..."):
+                        try:
+                            scanned = extract_script_from_image(
+                                cam_photo.getvalue(),
+                                mime_type=cam_photo.type or "image/jpeg",
+                                language=st.session_state.get("studio_language", "English"),
+                            )
+                            cur = st.session_state.screenplay.strip()
+                            st.session_state.screenplay = f"{cur}\n\n{scanned}".strip() if cur else scanned
+                            st.session_state.report = None
+                            st.toast("📸 Handwritten notes scanned into Script Editor!")
+                            st.rerun()
+                        except Exception as err:
+                            st.error(f"Camera scan failed: {err}")
 
     if hasattr(st, "audio_input"):
         with st.expander("🎙️ Voice-to-Screenplay Direct Dictation (Append to Script)", expanded=False):

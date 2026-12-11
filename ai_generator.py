@@ -308,3 +308,36 @@ def dictate_screenplay_lines(audio_bytes: bytes, mime_type: str = "audio/wav", m
                     continue
                 raise
     raise GenerationError("Could not convert voice dictation right now; please retry.")
+
+
+def extract_script_from_image(image_bytes: bytes, mime_type: str = "image/jpeg", language: str = "English") -> str:
+    """Read handwritten notes or printed script pages from a camera photo into formatted screenplay text."""
+    api_key = _get_secret("GEMINI_API_KEY")
+    if not api_key:
+        raise GenerationError("GEMINI_API_KEY missing in st.secrets.")
+    client = _get_client(api_key)
+    from google.genai import types
+    lang_hint = f"Output dialogue and action lines in {language} (keep standard INT./EXT. headers clear)." if language != "English" else "Output in English."
+    prompt = (
+        "Read the handwritten notes, storyboard text, or script page in this photo and convert it into "
+        "clean, properly formatted screenplay text (INT./EXT. sluglines, CHARACTER cues, dialogue, and action lines). "
+        f"{lang_hint} Return ONLY the formatted screenplay text with no markdown fences."
+    )
+    import time
+    models = [_get_secret("GEMINI_MODEL", "gemini-3.5-flash-lite"), "gemini-3.1-flash-lite", "gemini-3-flash-preview"]
+    img_part = types.Part.from_bytes(data=image_bytes, mime_type=mime_type)
+    for m in dict.fromkeys(models):
+        for _ in range(2):
+            try:
+                res = client.models.generate_content(
+                    model=m,
+                    contents=[prompt, img_part],
+                )
+                if getattr(res, "text", None):
+                    return res.text.strip()
+            except Exception as e:
+                if "503" in str(e) or "UNAVAILABLE" in str(e):
+                    time.sleep(1.5)
+                    continue
+                raise
+    raise GenerationError("Could not read script from photo right now; please retry.")
