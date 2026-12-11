@@ -443,7 +443,38 @@ button[kind="segmented_control"]:hover,
 button[kind="segmented_controlActive"]:hover {
     transform: translateY(-2px) scale(1.03);
 }
+
+/* Custom Cyber HUD Top Toolbar (replaces blank Streamlit header) */
+header[data-testid="stHeader"] {
+    background: rgba(5, 8, 17, 0.88) !important;
+    backdrop-filter: blur(12px) !important;
+    border-bottom: 1px solid rgba(0, 245, 212, 0.25) !important;
+}
+
+header[data-testid="stHeader"]::before {
+    content: "💠 LOREGUARD AI  //  SCREENPLAY & CANON ENGINE";
+    position: absolute;
+    left: 3.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #00F5D4;
+    text-shadow: 0 0 10px rgba(0, 245, 212, 0.45);
+    pointer-events: none;
+}
+
+@media (max-width: 768px) {
+    header[data-testid="stHeader"]::before {
+        content: "💠 LOREGUARD AI";
+        left: 3rem;
+        font-size: 0.78rem;
+    }
+}
 </style>
+
 
 
 
