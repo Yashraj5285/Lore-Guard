@@ -7,34 +7,25 @@ class GenerationError(RuntimeError):
     pass
 
 def generate_screenplay(request: dict[str, Any]) -> dict[str, Any]:
-    api_key = _setting("DEEPSEEK_API_KEY")
+    api_key = _setting("GEMINI_API_KEY")
     if not api_key:
-        raise GenerationError("DEEPSEEK_API_KEY is not configured.")
+        raise GenerationError("GEMINI_API_KEY is not configured.")
 
-    from openai import OpenAI
-
-    client = OpenAI(
-        api_key=api_key,
-        base_url=_setting("DEEPSEEK_BASE_URL", "https://api." + "deepseek.com"),
+    from google import genai
+    client = genai.Client(api_key=api_key)
+    response = client.models.generate_content(
+        model=_setting("GEMINI_MODEL", "gemini-3.5-flash-lite"),
+        contents=build_generation_prompt(request),
+        config={"response_mime_type": "application/json"},
     )
 
-    response = client.chat.completions.create(
-        model=_setting("DEEPSEEK_MODEL", "deepseek-chat"),
-        messages=[
-            {"role": "system", "content": "You are a screenplay generator for LoreGuard. Return only valid JSON."},
-            {"role": "user", "content": build_generation_prompt(request)},
-        ],
-        response_format={"type": "json_object"},
-        temperature=0.7,
-    )
-
-    response_text = response.choices[0].message.content if response.choices else None
+    response_text = getattr(response, "text", None)
     if not response_text:
-        raise GenerationError("DeepSeek returned an empty response.")
+        raise GenerationError("Gemini returned an empty response.")
 
     result = json.loads(response_text)
     if not isinstance(result, dict):
-        raise GenerationError("DeepSeek response must be a JSON object.")
+        raise GenerationError("Gemini response must be a JSON object.")
     return result
 
 def build_generation_prompt(request: dict[str, Any]) -> str:
