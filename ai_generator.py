@@ -15,7 +15,7 @@ def generate_screenplay(request: dict[str, Any]) -> dict[str, Any]:
 
     client = OpenAI(
         api_key=api_key,
-        base_url=_setting("DEEPSEEK_BASE_URL", "https://" + "https://deepseek.com"),
+        base_url=_setting("DEEPSEEK_BASE_URL", "https://api." + "deepseek.com"),
     )
 
     response = client.chat.completions.create(

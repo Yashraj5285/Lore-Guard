@@ -59,7 +59,7 @@ def extract_candidates(screenplay_text: str, use_llm: bool = True) -> dict:
         from openai import OpenAI
         client = OpenAI(
             api_key=api_key,
-            base_url=os.environ.get("DEEPSEEK_BASE_URL", "https://" + "https://deepseek.com"),
+            base_url=os.environ.get("DEEPSEEK_BASE_URL", "https://api." + "deepseek.com"),
         )
         prompt = f"""
 Extract canonical character facts ('occupation', 'knows_language', 'lives_in') and physical actions from this screenplay.
