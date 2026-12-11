@@ -426,7 +426,7 @@ with st.sidebar.expander(f"👤 {st.session_state.current_user or 'Guest Writer'
             st.rerun()
     else:
         auth_mode = st.radio("Account", ["Sign In", "New Profile"], horizontal=True, label_visibility="collapsed")
-        u_name = st.text_input("Username", placeholder="e.g. yashraj", key="auth_user")
+        u_name = st.text_input("Username", placeholder="e.g. abara ka dabra", key="auth_user")
         u_pin = st.text_input("4-Digit PIN", type="password", placeholder="••••", key="auth_pin")
         if st.button("Continue", use_container_width=True):
             uname = u_name.strip()
