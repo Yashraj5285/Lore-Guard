@@ -1,72 +1,51 @@
 from __future__ import annotations
-import json
-import os
+import json, os
 from typing import Any
 
 class GenerationError(RuntimeError):
     pass
 
-def generate_screenplay(request: dict[str, Any]) -> dict[str, Any]:
-    api_key = _setting("GEMINI_API_KEY")
-    if not api_key:
-        raise GenerationError("GEMINI_API_KEY is not configured.")
+def _get_secret(name: str, default: str | None = None) -> str | None:
+    try:
+        import streamlit as st
+        if name in st.secrets:
+            return str(st.secrets[name])
+    except Exception:
+        pass
+    return os.getenv(name) or default
 
-    from google import genai
-    client = genai.Client(api_key=api_key)
-    response = client.models.generate_content(
-        model=_setting("GEMINI_MODEL", "gemini-3.5-flash-lite"),
+def _get_client(api_key: str):
+    try:
+        import streamlit as st
+        @st.cache_resource(show_spinner=False)
+        def _cached(k: str):
+            from google import genai
+            return genai.Client(api_key=k)
+        return _cached(api_key)
+    except Exception:
+        from google import genai
+        return genai.Client(api_key=api_key)
+
+def generate_screenplay(request: dict[str, Any]) -> dict[str, Any]:
+    api_key = _get_secret("GEMINI_API_KEY")
+    if not api_key:
+        raise GenerationError("GEMINI_API_KEY missing in st.secrets.")
+    client = _get_client(api_key)
+    res = client.models.generate_content(
+        model=_get_secret("GEMINI_MODEL", "gemini-3.5-flash-lite"),
         contents=build_generation_prompt(request),
         config={"response_mime_type": "application/json"},
     )
-
-    response_text = getattr(response, "text", None)
-    if not response_text:
-        raise GenerationError("Gemini returned an empty response.")
-
-    result = json.loads(response_text)
-    if not isinstance(result, dict):
-        raise GenerationError("Gemini response must be a JSON object.")
-    return result
+    if not getattr(res, "text", None):
+        raise GenerationError("Gemini returned empty response.")
+    data = json.loads(res.text)
+    if not isinstance(data, dict):
+        raise GenerationError("Invalid JSON object.")
+    return data
 
 def build_generation_prompt(request: dict[str, Any]) -> str:
-    memory = request.get("memory", {})
-    characters = request.get("characters", memory.get("characters", {}))
-    lore = request.get("lore", memory.get("world_rules", []))
-    branch_count = max(1, int(request.get("branch_count", 1)))
-
-    return f"""
-You are a screenplay generator for LoreGuard.
-Create {branch_count} alternative screenplay scene(s) from this request:
-{request.get('prompt', '')}
-
-Genre: {request.get('genre', 'Drama')}
-Established characters: {json.dumps(characters, ensure_ascii=False)}
-Established lore and world rules: {json.dumps(lore, ensure_ascii=False)}
-
-Respect every established character trait, fact, ability, and world rule.
-Return only valid JSON with this exact shape:
-{{
-  "branches": [
-    {{
-      "scene_id": "generated_scene_1",
-      "title": "Short scene title",
-      "screenplay_text": "The screenplay scene text",
-      "assertions": [{{"subject": "Name", "predicate": "occupation", "value": "value"}}],
-      "actions": [{{"character": "Name", "action": "opens the door"}}],
-      "suggested_traits": [{{"character": "Name", "trait": "trait"}}]
-    }}
-  ]
-}}
-Use canonical predicates: knows_language, occupation, and lives_in.
-""".strip()
-
-def _setting(name: str, default: str | None = None) -> str | None:
-    value = os.getenv(name)
-    if value:
-        return value
-    try:
-        import streamlit as st
-        secret_value = st.secrets.get(name)
-    except Exception:
-        secret_value = None
-    return secret_value or default
+    mem = request.get("memory", {})
+    chars = request.get("characters", mem.get("characters", {}))
+    lore = request.get("lore", mem.get("world_rules", []))
+    n = max(1, int(request.get("branch_count", 1)))
+    return f"Create {n} {request.get('genre','Drama')} screenplay scene(s) for: {request.get('prompt','')}\nCharacters: {json.dumps(chars)}\nLore: {json.dumps(lore)}\nReturn ONLY JSON: {{\"branches\":[{{\"scene_id\":\"s1\",\"title\":\"Title\",\"screenplay_text\":\"Text\",\"assertions\":[],\"actions\":[],\"suggested_traits\":[]}}]}}"

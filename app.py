@@ -206,13 +206,26 @@ textarea, input {
 
 MEMORY_FILE = Path(__file__).parent / "memory.json"
 
+@st.cache_data(show_spinner=False)
+def cached_load_memory(path_str: str) -> dict:
+    return load_memory(path_str)
+
+def has_api_key() -> bool:
+    try:
+        if st.secrets.get("GEMINI_API_KEY"):
+            return True
+    except Exception:
+        pass
+    import os
+    return bool(os.getenv("GEMINI_API_KEY"))
+
 
 # ==========================================
 # 2. LOAD MEMORY & SESSION STATE
 # ==========================================
 
 if "memory" not in st.session_state:
-    st.session_state.memory = load_memory(MEMORY_FILE)
+    st.session_state.memory = cached_load_memory(str(MEMORY_FILE))
 
 if "screenplay" not in st.session_state:
     st.session_state.screenplay = ""
@@ -227,7 +240,7 @@ memory = st.session_state.memory
 
 
 def persist_memory():
-    save_memory(st.session_state.memory, MEMORY_FILE)
+    save_memory(st.session_state.memory, MEMORY_FILE); cached_load_memory.clear()
 
 
 # ==========================================
@@ -248,6 +261,14 @@ st.markdown("""
 # ==========================================
 
 st.sidebar.markdown("## 💠 LOREGUARD HUD")
+if has_api_key():
+    st.sidebar.success("🔑 API Key active via st.secrets")
+else:
+    st.sidebar.error("⚠️ GEMINI_API_KEY missing in st.secrets")
+if st.sidebar.button("🔄 Reload Cache", use_container_width=True):
+    cached_load_memory.clear()
+    st.session_state.memory = cached_load_memory(str(MEMORY_FILE))
+    st.rerun()
 
 page = st.sidebar.radio(
     "SYSTEM MODULES",
