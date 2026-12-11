@@ -3,7 +3,7 @@
 # 💠 LoreGuard AI
 ### *AI Screenplay Co-Writer & Continuity Engine*
 
-[![Live Demo](https://shields.io)](https://streamlit.app)
+[![Live App](https://shields.io)](https://streamlit.app)
 [![Python](https://shields.io)](https://python.org)
 [![Gemini](https://shields.io)](https://google.dev)
 [![License](https://shields.io)](LICENSE)
@@ -16,28 +16,28 @@
 
 ## ✨ Key Highlights
 
-* 🎬 **Parallel Scene Drafting:** Generates multiple script options using automatic Gemini model fallback.
-* 🔍 **Cited Continuity Checks:** Scans scripts for plot holes and flags conflicts with exact Fact & Rule IDs.
-* ⚡ **1-Click Canon Fixes:** Rewrites broken lines or locks new discoveries into `memory.json` instantly.
-* 🕸️ **Interactive Lore Graph:** Maps characters, traits, and timelines in a live visual network.
-* 📦 **Portable Story Universes:** Import or export custom `.json` worlds anytime.
+* 🎬 **Multi-Branch Scene Synthesis:** Drafts parallel screenplay options with automatic Gemini model retry and fallback.
+* 🔍 **Cited Continuity Auditor:** Scans scripts for plot holes and flags conflicts with exact Fact & Rule IDs (`F-001`, `R-001`).
+* ⚡ **1-Click Canon Fixes:** Rewrites broken lines or locks newly discovered facts into `memory.json` instantly.
+* 🕸️ **Interactive Lore Graph:** Maps characters, traits, and story timelines in a live visual SVG network.
+* 📦 **Portable Story Universes:** Import or export custom `.json` worlds anytime with mobile-friendly HUD controls.
 
 ---
 
-## 🧠 How It Works
+## 🧠 System Flow
 
 ```text
 Draft Scene ─▶ Fact Extractor ─▶ Consistency Auditor ─▶ Memory Store
 ```
 
 * **`app.py`** — Main Streamlit web interface and mobile HUD.
-* **`ai_generator.py`** — Handles Gemini prompts and automatic retry logic.
-* **`fact_extractor.py`** — Pulls structured canon details from raw scenes.
-* **`consistency_engine.py`** — Audits drafts against saved rules and facts.
+* **`ai_generator.py`** — Handles Gemini prompts and automatic fallback logic.
+* **`fact_extractor.py`** — Parses raw scenes into structured canon facts.
+* **`consistency_engine.py`** — Checks new drafts against saved rules and facts.
 
 ---
 
-## 🚀 Run on Linux / Mac
+## 🚀 Quick Start (Linux / Mac)
 
 ```bash
 git clone https://github.com
