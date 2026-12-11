@@ -544,7 +544,34 @@ button[kind="headerNoPadding"]:hover {
     width: 1.25rem !important;
     height: 1.25rem !important;
 }
+
+/* === STRICT CURSOR & SELECTION RULES (EDIT POINTER ONLY ON INPUTS) === */
+.stApp,
+section.main h1, section.main h2, section.main h3, section.main p,
+.hud-hero, .hud-hero *,
+.holo-panel, .hud-alert-ok, .hud-alert-conflict,
+[data-testid="stMetric"], [data-testid="stMetric"] * {
+    cursor: default !important;
+    user-select: none !important;
+}
+
+/* Hide Streamlit's hover link icon on headings */
+section.main h1 a, section.main h2 a, section.main h3 a {
+    display: none !important;
+}
+
+/* Pointer cursor on clickable controls */
+button, a, label, [role="button"], [data-baseweb="select"], [data-baseweb="select"] * {
+    cursor: pointer !important;
+}
+
+/* Text-editing I-beam cursor ONLY where user can actually write */
+textarea, input[type="text"], input[type="password"] {
+    cursor: text !important;
+    user-select: text !important;
+}
 </style>
+
 
 
 
