@@ -67,5 +67,5 @@ streamlit run app.py
 <div align="center">
 Built with ❤️ by **Yashraj, Aditya Chakrabarty, Arav Chakraborty & Koustubh Chowdhary**
 
-📧 Support: [ranayas2524N@gmail.com](mailto:ranayas2524N@gmail.com) · © 2026 LoreGuard AI. All Rights Reserved.
+🎧 Helpdesk & Support: [ranayas2524N@gmail.com](mailto:ranayas2524N@gmail.com) | 💼 Business & Projects: [support.josh85@gmail.com](mailto:support.josh85@gmail.com) · © 2026 LoreGuard AI. All Rights Reserved.
 </div>
