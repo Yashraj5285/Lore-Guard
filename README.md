@@ -12,6 +12,11 @@
 
 </div>
 
+<p align="center">
+  <img src="assets/preview.png" alt="LoreGuard AI Studio Preview" width="90%" style="border-radius: 12px; border: 1px solid #00F5D4;" />
+</p>
+
+
 ---
 
 ## ✨ Key Highlights
