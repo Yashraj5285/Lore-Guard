@@ -1221,9 +1221,13 @@ elif page == "Studio Settings":
 st.markdown("""
 <div style="margin-top: 3rem; padding: 1rem 1.4rem; border-top: 1px solid rgba(0, 245, 212, 0.25); background: rgba(11, 17, 32, 0.65); border-radius: 10px; text-align: center; font-family: 'Courier New', Courier, monospace; color: #94A3B8; font-size: 0.9rem;">
     💠 For support, kindly mail us at <a href="mailto:ranayas2524N@gmail.com" style="color: #00F5D4; text-decoration: none; font-weight: bold;">ranayas2524N@gmail.com</a>
+    <div style="margin-top: 0.45rem; font-size: 0.8rem; color: #64748B;">
+        © 2026 LoreGuard AI · All Rights Reserved · Built by Yashraj, Aditya Chakrabarty, Arav Chakraborty &amp; Koustubh Chowdhary
+    </div>
 </div>
 """, unsafe_allow_html=True)
 
 st.sidebar.divider()
 st.sidebar.caption("LOREGUARD // AI CANON CORE v2.0")
 st.sidebar.caption("📧 Support: ranayas2524N@gmail.com")
+st.sidebar.caption("© 2026 LoreGuard AI. All Rights Reserved.")
