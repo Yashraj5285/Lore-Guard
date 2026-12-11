@@ -30,7 +30,7 @@ def generate_screenplay(request: dict[str, Any]) -> dict[str, Any]:
 
     client = genai.Client(api_key=api_key)
     response = client.models.generate_content(
-        model=_setting("GEMINI_MODEL", "gemini-2.0-flash"),
+        model=_setting("GEMINI_MODEL", "gemini-3.5-flash-lite"),
         contents=build_generation_prompt(request),
         config={"response_mime_type": "application/json"},
     )
