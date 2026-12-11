@@ -241,6 +241,32 @@ textarea, input {
 """, unsafe_allow_html=True)
 
 MEMORY_FILE = Path(__file__).parent / "memory.json"
+import hashlib
+USERS_FILE = Path(__file__).parent / "users.json"
+
+def _hash_pin(pin: str) -> str:
+    return hashlib.sha256(pin.strip().encode("utf-8")).hexdigest()
+
+def _load_users() -> dict:
+    if USERS_FILE.exists():
+        try:
+            return json.loads(USERS_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            return {}
+    return {}
+
+def _save_users(users: dict) -> None:
+    USERS_FILE.write_text(json.dumps(users, indent=2), encoding="utf-8")
+
+def get_user_memory_path() -> Path:
+    user = st.session_state.get("current_user")
+    if user:
+        safe = re.sub(r"[^a-zA-Z0-9_-]", "_", user.lower())
+        return Path(__file__).parent / f"memory_{safe}.json"
+    return MEMORY_FILE
+
+if "current_user" not in st.session_state:
+    st.session_state.current_user = None
 
 @st.cache_data(show_spinner=False)
 def cached_load_memory(path_str: str) -> dict:
@@ -261,7 +287,7 @@ def has_api_key() -> bool:
 # ==========================================
 
 if "memory" not in st.session_state:
-    st.session_state.memory = cached_load_memory(str(MEMORY_FILE))
+    st.session_state.memory = cached_load_memory(str(get_user_memory_path()))
 
 if "screenplay" not in st.session_state:
     st.session_state.screenplay = ""
@@ -310,7 +336,7 @@ def render_lore_graph(mem: dict) -> str:
     return "".join(out) + "</svg>"
 
 def persist_memory():
-    save_memory(st.session_state.memory, MEMORY_FILE); cached_load_memory.clear()
+    save_memory(st.session_state.memory, get_user_memory_path()); cached_load_memory.clear()
 
 
 # ==========================================
@@ -331,13 +357,51 @@ st.markdown("""
 # ==========================================
 
 st.sidebar.markdown("## 💠 LOREGUARD HUD")
+with st.sidebar.expander(f"👤 {st.session_state.current_user or 'Guest Writer'}", expanded=(st.session_state.current_user is None)):
+    if st.session_state.current_user:
+        st.caption(f"Signed in as **{st.session_state.current_user}**")
+        if st.button("🚪 Sign Out", use_container_width=True):
+            st.session_state.current_user = None
+            st.session_state.memory = cached_load_memory(str(MEMORY_FILE))
+            st.session_state.branches = []
+            st.session_state.report = None
+            st.rerun()
+    else:
+        auth_mode = st.radio("Account", ["Sign In", "New Profile"], horizontal=True, label_visibility="collapsed")
+        u_name = st.text_input("Username", placeholder="e.g. yashraj", key="auth_user")
+        u_pin = st.text_input("4-Digit PIN", type="password", placeholder="••••", key="auth_pin")
+        if st.button("Continue", use_container_width=True):
+            uname = u_name.strip()
+            if not uname or len(u_pin.strip()) < 4:
+                st.warning("Enter username & 4+ digit PIN.")
+            else:
+                users = _load_users()
+                key = uname.lower()
+                if auth_mode == "New Profile":
+                    if key in users:
+                        st.error("Username taken. Switch to Sign In.")
+                    else:
+                        users[key] = {"name": uname, "pin": _hash_pin(u_pin)}
+                        _save_users(users)
+                        st.session_state.current_user = uname
+                        st.session_state.memory = cached_load_memory(str(get_user_memory_path()))
+                        st.toast(f"Welcome, {uname}!")
+                        st.rerun()
+                else:
+                    if key in users and users[key]["pin"] == _hash_pin(u_pin):
+                        st.session_state.current_user = users[key]["name"]
+                        st.session_state.memory = cached_load_memory(str(get_user_memory_path()))
+                        st.toast(f"Welcome back, {users[key]['name']}!")
+                        st.rerun()
+                    else:
+                        st.error("Invalid username or PIN.")
 if has_api_key():
     st.sidebar.success("🔑 API Key active via st.secrets")
 else:
     st.sidebar.error("⚠️ GEMINI_API_KEY missing in st.secrets")
 if st.sidebar.button("🔄 Reload Cache", use_container_width=True):
     cached_load_memory.clear()
-    st.session_state.memory = cached_load_memory(str(MEMORY_FILE))
+    st.session_state.memory = cached_load_memory(str(get_user_memory_path()))
     st.rerun()
 
 PAGES = [
