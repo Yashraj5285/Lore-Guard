@@ -9,7 +9,7 @@ import copy
 from consistency_engine import DEFAULT_MEMORY, load_memory, remember_scene, save_memory
 from lore_guard import audit_lore
 from fact_extractor import approve_candidate_fact, extract_candidates
-from ai_generator import generate_screenplay, repair_screenplay, generate_character_profile, transcribe_voice_prompt, dictate_screenplay_lines, extract_script_from_image
+from ai_generator import generate_screenplay, repair_screenplay, generate_character_profile, transcribe_voice_prompt, dictate_screenplay_lines, extract_script_from_image, suggest_midscene_twists
 from integration import generate_and_check
 from export_utils import to_fountain, to_screenplay_pdf
 from studio_modules import render_plot_builder, render_alternative_endings, render_manuscript_archive, render_studio_settings, list_archived_stories
@@ -1415,6 +1415,44 @@ elif page == "Screenplay Generator":
                     st.success("🎉 100/100 CANON INTEGRITY VERIFIED — Zero contradictions detected!")
                 else:
                     st.success("Lore scan complete!")
+
+    if st.session_state.screenplay.strip():
+        with st.expander("🌀 AI Mid-Scene Twist & Tension Injector", expanded=False):
+            st.caption("Stuck mid-scene? Generate 3 canon-safe twists and inject any beat straight into your script.")
+            if st.button("⚡ Suggest 3 Mid-Scene Twists", use_container_width=True):
+                with st.spinner("Analyzing current scene & canon for unexpected twists..."):
+                    try:
+                        st.session_state.midscene_twists = suggest_midscene_twists(
+                            st.session_state.screenplay,
+                            memory,
+                            language=st.session_state.get("studio_language", "English"),
+                        )
+                        st.toast("🌀 3 mid-scene twists ready!")
+                    except Exception as err:
+                        st.error(f"Twist generator failed: {err}")
+
+            twists = st.session_state.get("midscene_twists") or []
+            if twists:
+                t_cols = st.columns(len(twists))
+                for idx, (col, tw) in enumerate(zip(t_cols, twists)):
+                    with col:
+                        t_type = html.escape(tw.get("type", f"Twist {idx+1}"))
+                        t_hook = html.escape(tw.get("hook", ""))
+                        t_beat = html.escape(tw.get("screenplay_beat", ""))
+                        st.markdown(
+                            f'<div class="holo-panel" style="border-top:3px solid #A855F7;">'
+                            f'<strong style="color:#A855F7;">🌀 {t_type}</strong><br/>'
+                            f'<em style="color:#94A3B8;font-size:0.82rem;">{t_hook}</em><br/><br/>'
+                            f'{t_beat}</div>',
+                            unsafe_allow_html=True,
+                        )
+                        if st.button("⚡ Inject into Script", key=f"inject_twist_{idx}", use_container_width=True):
+                            cur = st.session_state.screenplay.strip()
+                            beat = tw.get("screenplay_beat", "").strip()
+                            st.session_state.screenplay = f"{cur}\n\n{beat}".strip()
+                            st.session_state.report = None
+                            st.toast(f"⚡ Injected '{tw.get('type', 'Twist')}' into Script Editor!")
+                            st.rerun()
 
     if st.session_state.screenplay.strip():
         with st.expander("🔊 Audio Table Read (Listen to Screenplay Playback)", expanded=False):

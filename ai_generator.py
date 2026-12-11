@@ -341,3 +341,49 @@ def extract_script_from_image(image_bytes: bytes, mime_type: str = "image/jpeg",
                     continue
                 raise
     raise GenerationError("Could not read script from photo right now; please retry.")
+
+
+def suggest_midscene_twists(screenplay_text: str, memory: dict[str, Any], language: str = "English") -> list[dict[str, str]]:
+    """Generate 3 canon-safe mid-scene plot twists that can be injected directly into an ongoing script."""
+    api_key = _get_secret("GEMINI_API_KEY")
+    if not api_key:
+        raise GenerationError("GEMINI_API_KEY missing in st.secrets.")
+    client = _get_client(api_key)
+    lang_note = f"Write the twist titles, hooks, and screenplay beats in {language}." if language != "English" else "Write in English."
+    prompt = (
+        "You are a master screenplay script doctor. Read the current screenplay draft and established canon, "
+        "then propose 3 unexpected, high-tension MID-SCENE plot twists that escalate the scene without violating established facts or world rules. "
+        f"{lang_note}\n\n"
+        f"Current Screenplay:\n{screenplay_text}\n\n"
+        f"Characters & Canon Rules:\n{json.dumps({'characters': memory.get('characters', {}), 'facts': memory.get('established_facts', []), 'rules': memory.get('world_rules', [])}, ensure_ascii=False)}\n\n"
+        'Return ONLY valid JSON: {"twists":[{"type":"Subtle Betrayal","hook":"1-line summary","screenplay_beat":"Formatted screenplay action & dialogue lines to insert right now"}]}'
+    )
+    import time
+    models = [_get_secret("GEMINI_MODEL", "gemini-3.5-flash-lite"), "gemini-3.1-flash-lite", "gemini-3-flash-preview"]
+    for m in dict.fromkeys(models):
+        for _ in range(2):
+            try:
+                res = client.models.generate_content(
+                    model=m,
+                    contents=prompt,
+                    config={"response_mime_type": "application/json"},
+                )
+                if getattr(res, "text", None):
+                    data = json.loads(res.text)
+                    twists = data.get("twists") if isinstance(data, dict) else None
+                    if isinstance(twists, list):
+                        return [
+                            {
+                                "type": str(t.get("type", "Plot Twist")),
+                                "hook": str(t.get("hook", "")),
+                                "screenplay_beat": str(t.get("screenplay_beat", "")),
+                            }
+                            for t in twists[:3]
+                            if isinstance(t, dict)
+                        ]
+            except Exception as e:
+                if "503" in str(e) or "UNAVAILABLE" in str(e):
+                    time.sleep(1.5)
+                    continue
+                raise
+    raise GenerationError("Could not generate mid-scene twists right now; please retry.")
