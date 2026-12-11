@@ -1,36 +1,214 @@
-
 import streamlit as st
 import json
+import html
 from pathlib import Path
 
 from consistency_engine import load_memory, save_memory
 from lore_guard import audit_lore
 from fact_extractor import extract_candidates
 from ai_generator import generate_screenplay
+from integration import generate_and_check
 
 
 # ==========================================
-# 1. CONFIGURATION
+# 1. CONFIGURATION & FUTURISTIC THEME CSS
 # ==========================================
 
 st.set_page_config(
-    page_title="LoreGuard AI",
-    page_icon="📖",
-    layout="wide"
+    page_title="LOREGUARD // AI CANON CORE",
+    page_icon="💠",
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
+
+st.markdown("""
+<style>
+/* Deep-Space Cyber Grid Background */
+.stApp {
+    background-color: #050811;
+    background-image:
+        radial-gradient(circle at 12% 10%, rgba(0, 245, 212, 0.09), transparent 35%),
+        radial-gradient(circle at 88% 18%, rgba(168, 85, 247, 0.12), transparent 40%),
+        linear-gradient(rgba(0, 245, 212, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 245, 212, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    color: #E2E8F0;
+}
+
+/* Sidebar Glass Styling */
+section[data-testid="stSidebar"] {
+    background: rgba(8, 13, 26, 0.92);
+    border-right: 1px solid rgba(0, 245, 212, 0.25);
+}
+
+/* Futuristic HUD Headings */
+h1, h2, h3, .hud-title {
+    font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif !important;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.hud-hero {
+    background: linear-gradient(135deg, rgba(11, 17, 32, 0.85), rgba(22, 16, 48, 0.75));
+    border: 1px solid rgba(0, 245, 212, 0.35);
+    border-left: 5px solid #00F5D4;
+    border-radius: 12px;
+    padding: 1.4rem 1.8rem;
+    box-shadow: 0 0 30px rgba(0, 245, 212, 0.1);
+    margin-bottom: 1.2rem;
+}
+
+.hud-title {
+    font-size: 2.3rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, #00F5D4 0%, #38BDF8 50%, #A855F7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 0;
+}
+
+.hud-subtitle {
+    font-family: 'Courier New', Courier, monospace;
+    color: #94A3B8;
+    font-size: 0.95rem;
+    margin-top: 0.35rem;
+}
+
+.hud-status-pill {
+    display: inline-block;
+    margin-top: 0.7rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    background: rgba(0, 245, 212, 0.12);
+    border: 1px solid rgba(0, 245, 212, 0.5);
+    color: #00F5D4;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.78rem;
+    letter-spacing: 1px;
+}
+
+/* Holographic Frosted-Glass Panels */
+.holo-panel {
+    background: rgba(11, 17, 32, 0.75);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 245, 212, 0.3);
+    box-shadow: 0 0 20px rgba(0, 245, 212, 0.08), inset 0 0 12px rgba(0, 245, 212, 0.04);
+    border-radius: 10px;
+    padding: 1.1rem 1.4rem;
+    font-family: 'Courier New', Courier, monospace;
+    color: #E2E8F0;
+    line-height: 1.65;
+    margin-bottom: 0.85rem;
+    white-space: pre-wrap;
+}
+
+/* Neon Conflict & Verified Alerts */
+.hud-alert-conflict {
+    background: rgba(244, 63, 94, 0.12);
+    border: 1px solid rgba(244, 63, 94, 0.45);
+    border-left: 4px solid #F43F5E;
+    box-shadow: 0 0 16px rgba(244, 63, 94, 0.2);
+    color: #FDA4AF;
+    font-family: 'Courier New', Courier, monospace;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    margin-bottom: 0.6rem;
+}
+
+.hud-alert-ok {
+    background: rgba(0, 245, 212, 0.09);
+    border: 1px solid rgba(0, 245, 212, 0.4);
+    border-left: 4px solid #00F5D4;
+    box-shadow: 0 0 16px rgba(0, 245, 212, 0.15);
+    color: #99F6E4;
+    font-family: 'Courier New', Courier, monospace;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    margin-bottom: 0.6rem;
+}
+
+/* Animated Cyber Buttons with Laser-Sweep Hover */
+div.stButton > button,
+div.stDownloadButton > button,
+div[data-testid="stFormSubmitButton"] > button {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(90deg, rgba(0, 245, 212, 0.12), rgba(168, 85, 247, 0.18));
+    color: #00F5D4;
+    border: 1px solid #00F5D4;
+    border-radius: 6px;
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    box-shadow: 0 0 12px rgba(0, 245, 212, 0.25);
+    transition: all 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+div.stButton > button::before,
+div.stDownloadButton > button::before,
+div[data-testid="stFormSubmitButton"] > button::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    transition: left 0.45s ease;
+}
+
+div.stButton > button:hover,
+div.stDownloadButton > button:hover,
+div[data-testid="stFormSubmitButton"] > button:hover {
+    background: #00F5D4;
+    color: #050811;
+    border-color: #FFFFFF;
+    transform: translateY(-2px);
+    box-shadow: 0 0 24px rgba(0, 245, 212, 0.8), 0 0 42px rgba(168, 85, 247, 0.4);
+}
+
+div.stButton > button:hover::before,
+div.stDownloadButton > button:hover::before,
+div[data-testid="stFormSubmitButton"] > button:hover::before {
+    left: 100%;
+}
+
+div.stButton > button:active,
+div.stDownloadButton > button:active,
+div[data-testid="stFormSubmitButton"] > button:active {
+    transform: translateY(0px);
+}
+
+/* Telemetry Metric Cards */
+[data-testid="stMetric"] {
+    background: rgba(11, 17, 32, 0.82);
+    border: 1px solid rgba(168, 85, 247, 0.4);
+    border-radius: 10px;
+    padding: 0.9rem 1.1rem;
+    box-shadow: 0 0 18px rgba(168, 85, 247, 0.14);
+}
+
+[data-testid="stMetricValue"] {
+    color: #00F5D4 !important;
+    font-weight: 800 !important;
+}
+
+/* Glowing Inputs & Textareas */
+textarea, input {
+    background-color: rgba(11, 17, 32, 0.9) !important;
+    border: 1px solid rgba(0, 245, 212, 0.3) !important;
+    color: #E2E8F0 !important;
+    font-family: 'Courier New', Courier, monospace !important;
+}
+</style>
+""", unsafe_allow_html=True)
 
 MEMORY_FILE = Path(__file__).parent / "memory.json"
 
 
 # ==========================================
-# 2. GENERATION AND INTEGRATION
-# ==========================================
-
-from integration import generate_and_check
-
-
-# ==========================================
-# 3. LOAD MEMORY
+# 2. LOAD MEMORY & SESSION STATE
 # ==========================================
 
 if "memory" not in st.session_state:
@@ -53,33 +231,26 @@ def persist_memory():
 
 
 # ==========================================
-# 4. APPLICATION HEADER
+# 3. APPLICATION HEADER (CYBER HUD BANNER)
 # ==========================================
 
-st.title("📖 LoreGuard AI")
-
-st.markdown(
-    "### Your intelligent storytelling and screenplay co-writer"
-)
-
-st.caption(
-    "Maintain character personalities, protect story lore "
-    "and explore alternative narratives."
-)
-
-st.success("Generation and consistency integration is available.")
-
-st.divider()
+st.markdown("""
+<div class="hud-hero">
+    <div class="hud-title">💠 LOREGUARD // AI</div>
+    <div class="hud-subtitle">Intelligent Narrative Co-Writer & Deterministic Canon Verification Core</div>
+    <div class="hud-status-pill">● SYSTEM ONLINE // GENERATION & LORE AUDIT ENGINE ACTIVE</div>
+</div>
+""", unsafe_allow_html=True)
 
 
 # ==========================================
-# 5. SIDEBAR
+# 4. SIDEBAR NAVIGATION
 # ==========================================
 
-st.sidebar.title("📖 LOREGUARD")
+st.sidebar.markdown("## 💠 LOREGUARD HUD")
 
 page = st.sidebar.radio(
-    "NAVIGATION",
+    "SYSTEM MODULES",
     [
         "Dashboard",
         "Character Studio",
@@ -91,247 +262,150 @@ page = st.sidebar.radio(
 )
 
 st.sidebar.divider()
-
-st.sidebar.caption("STORYTELLING WORKSPACE")
+st.sidebar.caption("CANON CORE // STORYTELLING WORKSPACE")
 
 
 # ==========================================
-# 6. DASHBOARD
+# 5. DASHBOARD
 # ==========================================
 
 if page == "Dashboard":
 
-    st.header("Welcome to LoreGuard")
+    st.header("🌐 Command Dashboard")
 
     col1, col2, col3 = st.columns(3)
-
-    col1.metric(
-        "Characters",
-        len(memory.get("characters", {}))
-    )
-
-    col2.metric(
-        "Established Facts",
-        len(memory.get("established_facts", []))
-    )
-
-    col3.metric(
-        "Story Branches",
-        len(st.session_state.branches)
-    )
+    col1.metric("Characters Indexed", len(memory.get("characters", {})))
+    col2.metric("Established Facts", len(memory.get("established_facts", [])))
+    col3.metric("Active Story Branches", len(st.session_state.branches))
 
     st.divider()
 
-    st.subheader("Your Story Universe")
-
-    st.write(
-        "Manage your fictional universe and keep "
-        "every generated scene consistent."
-    )
-
-    st.subheader("Characters")
-
+    st.subheader("🧬 Character Matrix")
     characters = memory.get("characters", {})
 
     if characters:
-
         for name, profile in characters.items():
-
-            with st.expander(name):
-
-                st.write(
-                    profile.get("description", "No description")
+            with st.expander(f"◈ {name}"):
+                desc = html.escape(profile.get("description", "No description"))
+                traits_str = html.escape(", ".join(profile.get("traits", [])) or "None")
+                st.markdown(
+                    f'<div class="holo-panel"><strong>BIO:</strong> {desc}\n<strong>TRAITS:</strong> {traits_str}</div>',
+                    unsafe_allow_html=True
                 )
-
-                st.write(
-                    "Traits:",
-                    ", ".join(profile.get("traits", []))
-                )
-
     else:
         st.info("No characters created yet.")
 
-    st.subheader("World Rules")
-
+    st.subheader("⚡ Active World Rules")
     for rule in memory.get("world_rules", []):
-
-        st.write(
-            f"• {rule.get('description', rule.get('id', 'Rule'))}"
-        )
+        rule_text = html.escape(rule.get("description", rule.get("id", "Rule")))
+        st.markdown(f'<div class="hud-alert-ok">▸ {rule_text}</div>', unsafe_allow_html=True)
 
 
 # ==========================================
-# 7. CHARACTER STUDIO
+# 6. CHARACTER STUDIO
 # ==========================================
 
 elif page == "Character Studio":
 
     st.header("👥 Character Studio")
-
-    st.write(
-        "Create and edit the personalities of your characters."
-    )
+    st.write("Configure character profiles, traits, and canonical attributes.")
 
     characters = memory.setdefault("characters", {})
 
     for name, profile in list(characters.items()):
-
-        with st.expander(f"Character: {name}"):
-
+        with st.expander(f"◈ Entity Profile: {name}"):
             with st.form(f"edit_{name}"):
-
                 description = st.text_area(
                     "Description",
                     value=profile.get("description", ""),
                     key=f"description_{name}"
                 )
-
                 traits = st.text_input(
                     "Personality traits (comma separated)",
                     value=", ".join(profile.get("traits", [])),
                     key=f"traits_{name}"
                 )
-
                 facts_json = st.text_area(
                     "Known facts (JSON)",
-                    value=json.dumps(
-                        profile.get("known_facts", {}),
-                        indent=2
-                    ),
+                    value=json.dumps(profile.get("known_facts", {}), indent=2),
                     key=f"facts_{name}"
                 )
-
-                save = st.form_submit_button(
-                    "Save Character",
-                    key=f"save_{name}"
-                )
+                save = st.form_submit_button("Save Character", key=f"save_{name}")
 
                 if save:
-
                     try:
-
                         known_facts = json.loads(facts_json)
-
                         if not isinstance(known_facts, dict):
-                            raise ValueError(
-                                "Known facts must be a JSON object."
-                            )
+                            raise ValueError("Known facts must be a JSON object.")
 
                         profile["description"] = description
-
-                        profile["traits"] = [
-                            t.strip()
-                            for t in traits.split(",")
-                            if t.strip()
-                        ]
-
+                        profile["traits"] = [t.strip() for t in traits.split(",") if t.strip()]
                         profile["known_facts"] = known_facts
 
                         persist_memory()
-
-                        st.success("Character updated!")
+                        st.success("Character matrix updated!")
                         st.rerun()
-
                     except (ValueError, json.JSONDecodeError) as e:
-
                         st.error(f"Invalid character data: {e}")
 
     st.divider()
-
-    st.subheader("Create a New Character")
+    st.subheader("➕ Register New Character")
 
     with st.form("new_character"):
-
         new_name = st.text_input("Character Name")
-
-        new_description = st.text_area(
-            "Character Description"
-        )
-
-        new_traits = st.text_input(
-            "Personality Traits",
-            placeholder="Brave, loyal, intelligent"
-        )
-
+        new_description = st.text_area("Character Description")
+        new_traits = st.text_input("Personality Traits", placeholder="Brave, loyal, intelligent")
         create = st.form_submit_button("Add Character")
 
         if create:
-
             if not new_name.strip():
-
                 st.warning("Enter a character name.")
-
             elif new_name.strip() in characters:
-
                 st.warning("This character already exists.")
-
             else:
-
                 characters[new_name.strip()] = {
                     "description": new_description,
-                    "traits": [
-                        t.strip()
-                        for t in new_traits.split(",")
-                        if t.strip()
-                    ],
+                    "traits": [t.strip() for t in new_traits.split(",") if t.strip()],
                     "contradictory_traits": {},
                     "known_facts": {}
                 }
-
                 persist_memory()
-
-                st.success("New character created!")
+                st.success("New character registered!")
                 st.rerun()
 
 
 # ==========================================
-# 8. LORE MANAGER
+# 7. LORE MANAGER
 # ==========================================
 
 elif page == "Lore Manager":
 
-    st.header("📚 Lore Manager")
-
-    st.write(
-        "Manage established facts and world rules."
-    )
+    st.header("📚 Canon Lore Vault")
+    st.write("Manage established facts and immutable universe laws.")
 
     st.subheader("Established Facts")
-
     facts = memory.setdefault("established_facts", [])
 
     for fact in facts:
-
-        st.write(
-            f"**{fact.get('subject')}** — "
-            f"{fact.get('predicate')}: "
-            f"{fact.get('value')}"
+        subj = html.escape(str(fact.get("subject", "")))
+        pred = html.escape(str(fact.get("predicate", "")))
+        val = html.escape(str(fact.get("value", "")))
+        st.markdown(
+            f'<div class="holo-panel"><strong>[{subj}]</strong> {pred} :: {val}</div>',
+            unsafe_allow_html=True
         )
 
     st.divider()
-
-    st.subheader("Add an Established Fact")
+    st.subheader("➕ Lock New Canon Fact")
 
     with st.form("add_fact"):
-
         subject = st.text_input("Character / Subject")
-
-        predicate = st.text_input(
-            "Fact category",
-            placeholder="knows_language"
-        )
-
-        value = st.text_input(
-            "Established value",
-            placeholder="French"
-        )
-
+        predicate = st.text_input("Fact category", placeholder="knows_language")
+        value = st.text_input("Established value", placeholder="French")
         add = st.form_submit_button("Save Fact")
 
         if add:
-
             if subject.strip() and predicate.strip() and value.strip():
-
                 new_fact = {
                     "id": f"F-{len(facts) + 1:03d}",
                     "subject": subject.strip(),
@@ -339,68 +413,43 @@ elif page == "Lore Manager":
                     "value": value.strip(),
                     "severity": "high"
                 }
-
                 facts.append(new_fact)
-
                 persist_memory()
-
-                st.success("Fact saved!")
+                st.success("Canon fact locked into memory!")
                 st.rerun()
-
             else:
-
                 st.warning("Complete all three fields.")
 
     st.divider()
-
     st.subheader("World Rules")
-
     for rule in memory.get("world_rules", []):
-
         st.info(rule.get("description", "Unnamed world rule"))
-
-    st.caption(
-        "World rules and established facts are stored "
-        "in memory.json."
-    )
 
 
 # ==========================================
-# 9. SCREENPLAY GENERATOR
+# 8. SCREENPLAY GENERATOR
 # ==========================================
 
 elif page == "Screenplay Generator":
 
-    st.header("✍️ Screenplay Generator")
+    st.header("✍️ Holographic Screenplay Synthesizer")
 
     prompt = st.text_area(
-        "Describe the scene you want to create",
-        placeholder=(
-            "Example: Mira discovers a hidden letter "
-            "and confronts the person who betrayed her."
-        ),
+        "Scene Directive",
+        placeholder="Example: Mira discovers a hidden letter and confronts the person who betrayed her.",
         height=130
     )
 
     genre = st.selectbox(
-        "Choose a genre",
-        [
-            "Mystery",
-            "Drama",
-            "Thriller",
-            "Fantasy",
-            "Science Fiction"
-        ]
+        "Narrative Genre",
+        ["Mystery", "Drama", "Thriller", "Fantasy", "Science Fiction"]
     )
 
     if st.button("Generate Screenplay", type="primary"):
-
         if not prompt.strip():
-
             st.warning("Enter a scene description.")
-
         else:
-            with st.spinner("Generating screenplay..."):
+            with st.spinner("Synthesizing branches & scanning canon..."):
                 result = generate_and_check(
                     generate_screenplay,
                     {
@@ -427,14 +476,13 @@ elif page == "Screenplay Generator":
                     for item in st.session_state.branches
                     if item["branch"].get("screenplay_text")
                 )
-                st.success("Generation completed and all branches were checked.")
+                st.success("Synthesis complete — all branches audited against canon.")
 
     st.divider()
-
-    st.subheader("Screenplay Editor")
+    st.subheader("Screenplay Script Terminal")
 
     screenplay = st.text_area(
-        "Enter or paste screenplay text",
+        "Edit or paste screenplay text",
         value=st.session_state.screenplay,
         height=250,
         placeholder="Paste your screenplay here..."
@@ -444,173 +492,150 @@ elif page == "Screenplay Generator":
         st.session_state.screenplay = screenplay
         st.session_state.report = None
 
-    if st.button("Check Screenplay Consistency"):
+    col_check, col_dl = st.columns(2)
 
-        if not screenplay.strip():
+    with col_check:
+        if st.button("Check Screenplay Consistency"):
+            if not screenplay.strip():
+                st.warning("Enter screenplay text first.")
+            else:
+                with st.spinner("Running deterministic lore scan..."):
+                    st.session_state.report = audit_lore(
+                        memory,
+                        screenplay,
+                        memory.get("characters", {})
+                    )
+                st.success("Lore scan complete!")
 
-            st.warning("Enter screenplay text first.")
-
-        else:
-
-            with st.spinner("Checking story lore..."):
-
-                st.session_state.report = audit_lore(
-                    memory,
-                    screenplay,
-                    memory.get("characters", {})
-                )
-
-            st.success("Consistency analysis completed!")
-
-    if st.session_state.screenplay:
-
-        st.download_button(
-            "Download Screenplay",
-            data=st.session_state.screenplay,
-            file_name="loreguard_screenplay.txt",
-            mime="text/plain"
-        )
+    with col_dl:
+        if st.session_state.screenplay:
+            st.download_button(
+                "Download Screenplay",
+                data=st.session_state.screenplay,
+                file_name="loreguard_screenplay.txt",
+                mime="text/plain"
+            )
 
 
 # ==========================================
-# 10. CONSISTENCY REPORT
+# 9. CONSISTENCY REPORT
 # ==========================================
 
 elif page == "Consistency Report":
 
-    st.header("🔍 Consistency Report")
-
+    st.header("🔍 Canon Diagnostic Report")
     report = st.session_state.report
 
     if report:
-
-        score = report.get(
-            "score",
-            report.get("consistency_score", 0)
-        )
+        score = report.get("score", report.get("consistency_score", 0))
 
         col1, col2 = st.columns(2)
-
-        col1.metric("Consistency Score", f"{score}/100")
-
-        col2.metric(
-            "Contradictions",
-            len(report.get("issues", []))
-        )
+        col1.metric("Canon Integrity Score", f"{score}/100")
+        col2.metric("Contradictions Flagged", len(report.get("issues", [])))
 
         st.progress(score / 100)
 
-        st.subheader("Analysis Summary")
+        if report.get("summary"):
+            st.markdown(
+                f'<div class="holo-panel">{html.escape(report.get("summary", ""))}</div>',
+                unsafe_allow_html=True
+            )
 
-        st.write(report.get("summary", ""))
-
-        st.subheader("Detected Issues")
-
+        st.subheader("Detected Anomalies")
         issues = report.get("issues", [])
 
         if issues:
-
             for issue in issues:
-
-                st.error(
-                    f"{issue.get('severity', 'Unknown')}: "
-                    f"{issue.get('description', 'Issue detected')}"
+                sev = html.escape(str(issue.get("severity", "ALERT")).upper())
+                desc = html.escape(str(issue.get("description", "Issue detected")))
+                st.markdown(
+                    f'<div class="hud-alert-conflict">⚠️ <strong>[{sev}]</strong> {desc}</div>',
+                    unsafe_allow_html=True
                 )
-
         else:
-
-            st.success(
-                "No contradictions detected among the facts "
-                "recognized by the current checker."
+            st.markdown(
+                '<div class="hud-alert-ok">✅ ZERO CONTRADICTIONS DETECTED // CANON VERIFIED</div>',
+                unsafe_allow_html=True
             )
 
         st.divider()
-
-        st.subheader("Extracted Story Facts")
-
-        extracted = extract_candidates(
-            st.session_state.screenplay
-        )
+        st.subheader("Extracted Candidate Facts")
+        extracted = extract_candidates(st.session_state.screenplay)
 
         for fact in extracted["candidate_facts"]:
-
-            st.write(
-                f"• {fact['subject']} — "
-                f"{fact['predicate']}: {fact['value']}"
+            subj = html.escape(str(fact["subject"]))
+            pred = html.escape(str(fact["predicate"]))
+            val = html.escape(str(fact["value"]))
+            st.markdown(
+                f'<div class="holo-panel">▸ <strong>{subj}</strong> — {pred}: {val}</div>',
+                unsafe_allow_html=True
             )
 
         st.caption(
-            f"{len(extracted['ignored_sentences'])} sentence(s) "
-            "could not be interpreted by the current extractor."
+            f"{len(extracted['ignored_sentences'])} sentence(s) bypassed by extractor."
         )
-
     else:
-
-        st.info(
-            "Generate or paste a screenplay and run "
-            "the consistency checker to view a report."
-        )
+        st.info("Generate or paste a screenplay and run the consistency checker to view a diagnostic report.")
 
 
 # ==========================================
-# 11. STORY BRANCHES
+# 10. STORY BRANCHES
 # ==========================================
 
 elif page == "Story Branches":
 
-    st.header("🌳 Alternative Story Branches")
-
-    st.write(
-        "Explore alternative directions for your narrative."
-    )
+    st.header("🌳 Multiverse Story Branches")
+    st.write("Inspect and compare generated narrative timelines.")
 
     if st.session_state.branches:
-
-        for i, branch_result in enumerate(
-            st.session_state.branches
-        ):
+        for i, branch_result in enumerate(st.session_state.branches):
             branch = branch_result.get("branch", {})
             report = branch_result.get("report", {})
-            score = report.get(
-                "score",
-                report.get("consistency_score", 0)
-            )
+            score = report.get("score", report.get("consistency_score", 0))
+            is_ok = report.get("consistent", not report.get("issues"))
+            badge = "✅ CANON OK" if is_ok else "⚠️ CONFLICT"
 
-            with st.expander(f"Story Branch {i + 1}"):
-
+            with st.expander(f"Timeline Branch {i + 1} — {badge} ({score}/100)", expanded=(i == 0)):
                 st.subheader(branch.get("title", f"Branch {i + 1}"))
 
                 col1, col2 = st.columns(2)
-                col1.metric("Consistency Score", f"{score}/100")
-                col2.metric("Contradictions", len(report.get("issues", [])))
+                col1.metric("Integrity Score", f"{score}/100")
+                col2.metric("Anomalies", len(report.get("issues", [])))
 
-                if report.get("consistent", not report.get("issues")):
-                    st.success("This branch is consistent with the story memory.")
+                if is_ok:
+                    st.markdown(
+                        '<div class="hud-alert-ok">✅ Timeline verified against canon memory.</div>',
+                        unsafe_allow_html=True
+                    )
                 else:
-                    st.error("This branch contains continuity problems.")
+                    st.markdown(
+                        '<div class="hud-alert-conflict">⚠️ Continuity breach detected in this timeline.</div>',
+                        unsafe_allow_html=True
+                    )
 
                 if branch.get("screenplay_text"):
-                    st.markdown(branch["screenplay_text"])
+                    safe_script = html.escape(branch["screenplay_text"])
+                    st.markdown(
+                        f'<div class="holo-panel">{safe_script}</div>',
+                        unsafe_allow_html=True
+                    )
 
                 for issue in report.get("issues", []):
-                    st.warning(issue.get("message", issue.get("description", "Issue detected")))
+                    msg = html.escape(str(issue.get("message", issue.get("description", "Issue detected"))))
+                    st.markdown(
+                        f'<div class="hud-alert-conflict">⚠️ {msg}</div>',
+                        unsafe_allow_html=True
+                    )
 
-                with st.expander("Structured scene data"):
+                with st.expander("Raw Telemetry JSON"):
                     st.json(branch)
-
     else:
-
-        st.info(
-            "Alternative branches will appear here "
-            "when Person 1's generation engine is connected."
-        )
+        st.info("Generate a screenplay in the Screenplay Generator module to populate multiverse branches.")
 
 
 # ==========================================
-# 12. FOOTER
+# 11. FOOTER
 # ==========================================
 
 st.sidebar.divider()
-
-st.sidebar.caption("LOREGUARD | AI STORYTELLING")
-
+st.sidebar.caption("LOREGUARD // AI CANON CORE v2.0")
