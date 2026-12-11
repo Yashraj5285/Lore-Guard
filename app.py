@@ -306,17 +306,58 @@ if st.sidebar.button("🔄 Reload Cache", use_container_width=True):
     st.session_state.memory = cached_load_memory(str(MEMORY_FILE))
     st.rerun()
 
-page = st.sidebar.radio(
+PAGES = [
+    "Dashboard",
+    "Character Studio",
+    "Lore Manager",
+    "Screenplay Generator",
+    "Consistency Report",
+    "Story Branches",
+]
+SHORT_LABELS = {
+    "Dashboard": "🌐 Hub",
+    "Character Studio": "👥 Chars",
+    "Lore Manager": "📚 Lore",
+    "Screenplay Generator": "✍️ Write",
+    "Consistency Report": "🔍 Audit",
+    "Story Branches": "🌳 Branches",
+}
+if "active_page" not in st.session_state:
+    st.session_state.active_page = "Dashboard"
+
+def _sync_from_sidebar():
+    st.session_state.active_page = st.session_state.sidebar_nav
+
+def _sync_from_top():
+    if st.session_state.get("top_nav"):
+        st.session_state.active_page = st.session_state.top_nav
+
+st.sidebar.radio(
     "SYSTEM MODULES",
-    [
-        "Dashboard",
-        "Character Studio",
-        "Lore Manager",
-        "Screenplay Generator",
-        "Consistency Report",
-        "Story Branches"
-    ]
+    PAGES,
+    index=PAGES.index(st.session_state.active_page),
+    key="sidebar_nav",
+    on_change=_sync_from_sidebar,
 )
+
+if hasattr(st, "segmented_control"):
+    st.segmented_control(
+        "Quick Navigation",
+        options=PAGES,
+        format_func=lambda x: SHORT_LABELS[x],
+        default=st.session_state.active_page,
+        key="top_nav",
+        on_change=_sync_from_top,
+        label_visibility="collapsed",
+    )
+else:
+    cols = st.columns(len(PAGES))
+    for i, pg in enumerate(PAGES):
+        if cols[i].button(SHORT_LABELS[pg], key=f"qnav_{i}", use_container_width=True):
+            st.session_state.active_page = pg
+            st.rerun()
+
+page = st.session_state.active_page
 
 st.sidebar.divider()
 st.sidebar.caption("CANON CORE // STORYTELLING WORKSPACE")
