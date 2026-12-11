@@ -7,6 +7,7 @@ from pathlib import Path
 import streamlit as st
 
 from ai_generator import generate_alternative_endings, generate_plot_beats
+from lore_guard import audit_lore
 
 ARCHIVE_DIR = Path(__file__).parent / "manuscript_archive"
 
@@ -110,10 +111,23 @@ def render_alternative_endings(memory: dict) -> None:
         cards = [("happy", "🌟 Happy"), ("sad", "🌧️ Sad"), ("twist", "🌀 Unexpected Twist"), ("open", "🚪 Open Ending")]
         for col, (k, title) in zip(cols, cards):
             with col:
-                body = html.escape(endings.get(k, ""))
-                st.markdown(f'<div class="holo-panel"><strong>{title}</strong><br/><br/>{body}</div>', unsafe_allow_html=True)
+                raw_end = endings.get(k, "")
+                audit = audit_lore(memory, raw_end, memory.get("characters", {}))
+                score = audit.get("score", 100)
+                issues = audit.get("issues", [])
+                if not issues:
+                    badge_html = f'<span style="color:#00F5D4;font-size:0.75rem;font-weight:700;">✅ CANON OK ({score}/100)</span>'
+                else:
+                    badge_html = f'<span style="color:#F43F5E;font-size:0.75rem;font-weight:700;">⚠️ {len(issues)} CONFLICT ({score}/100)</span>'
+                body = html.escape(raw_end)
+                st.markdown(
+                    f'<div class="holo-panel"><strong>{title}</strong><br/>{badge_html}<br/><br/>{body}</div>',
+                    unsafe_allow_html=True,
+                )
+                for iss in issues:
+                    st.caption(f"⚠️ {iss.get('description', 'Canon conflict')}")
                 if st.button(f"Use {title.split()[-1]}", key=f"use_end_{k}", use_container_width=True):
-                    st.session_state.screenplay = (st.session_state.screenplay + "\n\n" + endings.get(k, "")).strip()
+                    st.session_state.screenplay = (st.session_state.screenplay + "\n\n" + raw_end).strip()
                     st.toast(f"Appended {title} to Editor!")
 
 

@@ -1105,7 +1105,11 @@ elif page == "Screenplay Generator":
                         screenplay,
                         memory.get("characters", {})
                     )
-                st.success("Lore scan complete!")
+                if not st.session_state.report.get("issues") and st.session_state.report.get("score", 0) == 100:
+                    st.balloons()
+                    st.success("🎉 100/100 CANON INTEGRITY VERIFIED — Zero contradictions detected!")
+                else:
+                    st.success("Lore scan complete!")
 
     with col_dl:
         if st.session_state.screenplay:
