@@ -193,7 +193,7 @@ def render_studio_settings(memory: dict, persist_fn) -> None:
     col1, col2 = st.columns(2)
     with col1:
         st.subheader("🌐 Language & Localization")
-        langs = ["English", "Bengali (বাংলা)", "Hindi (हिन्दी)", "Spanish", "French"]
+        langs = ["English", "Hinglish (हिन्दी + English)", "Bengali (বাংলা)", "Hindi (हिन्दी)", "Spanish", "French"]
         cur_lang = st.session_state.get("studio_language", "English")
         st.session_state.studio_language = st.selectbox("Output Generation Language", langs, index=langs.index(cur_lang) if cur_lang in langs else 0)
     with col2:

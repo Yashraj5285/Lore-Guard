@@ -9,6 +9,7 @@ def render_emotional_tts(screenplay_text: str) -> None:
     with st.expander("🔊 Emotional Audio Table Read (Dramatic Voice Playback)", expanded=False):
         lang_map = {
             "English": "en-US",
+            "Hinglish (हिन्दी + English)": "en-IN",
             "Bengali (বাংলা)": "bn-IN",
             "Hindi (हिन्दी)": "hi-IN",
             "Spanish": "es-ES",

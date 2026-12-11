@@ -1262,7 +1262,7 @@ elif page == "Screenplay Generator":
     with c_g:
         genre = st.selectbox("Narrative Genre", ["Mystery", "Drama", "Thriller", "Fantasy", "Science Fiction"])
     with c_l:
-        langs = ["English", "Bengali (বাংলা)", "Hindi (हिन्दी)", "Spanish", "French"]
+        langs = ["English", "Hinglish (हिन्दी + English)", "Bengali (বাংলা)", "Hindi (हिन्दी)", "Spanish", "French"]
         cur_lang = st.session_state.get("studio_language", "English")
         sel_lang = st.selectbox("Output Language", langs, index=langs.index(cur_lang) if cur_lang in langs else 0)
         st.session_state.studio_language = sel_lang
