@@ -9,6 +9,7 @@ from lore_guard import audit_lore
 from fact_extractor import approve_candidate_fact, extract_candidates
 from ai_generator import generate_screenplay, repair_screenplay
 from integration import generate_and_check
+from export_utils import to_fountain, to_screenplay_pdf
 from studio_modules import render_plot_builder, render_alternative_endings, render_manuscript_archive, render_studio_settings, list_archived_stories
 
 
@@ -1063,12 +1064,32 @@ elif page == "Screenplay Generator":
 
     with col_dl:
         if st.session_state.screenplay:
-            st.download_button(
-                "Download Screenplay",
-                data=st.session_state.screenplay,
-                file_name="loreguard_screenplay.txt",
-                mime="text/plain"
-            )
+            story_title = memory.get("story_title", "LoreGuard Screenplay")
+            d1, d2, d3 = st.columns(3)
+            with d1:
+                st.download_button(
+                    "📄 .TXT",
+                    data=st.session_state.screenplay,
+                    file_name="loreguard_screenplay.txt",
+                    mime="text/plain",
+                    use_container_width=True,
+                )
+            with d2:
+                st.download_button(
+                    "🎬 .FOUNTAIN",
+                    data=to_fountain(st.session_state.screenplay, story_title),
+                    file_name="loreguard_screenplay.fountain",
+                    mime="text/plain",
+                    use_container_width=True,
+                )
+            with d3:
+                st.download_button(
+                    "📕 .PDF",
+                    data=to_screenplay_pdf(st.session_state.screenplay, story_title),
+                    file_name="loreguard_screenplay.pdf",
+                    mime="application/pdf",
+                    use_container_width=True,
+                )
             if st.button("✅ Commit Scene to Timeline"):
                 ext = extract_candidates(st.session_state.screenplay)
                 idx = len(memory.get("scene_history", [])) + 1
